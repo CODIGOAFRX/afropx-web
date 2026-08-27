@@ -47,7 +47,7 @@ function hydrateReleaseLinks() {
       link.removeAttribute("href");
       link.classList.add("is-unavailable");
       link.setAttribute("aria-disabled", "true");
-      if (note) note.textContent = "Disponible pronto";
+      if (note) note.textContent = link.dataset.pendingLabel || "Disponible pronto";
     }
   });
 }

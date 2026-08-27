@@ -82,7 +82,11 @@ export const SITE_CONFIG = {
       path: "/lanzamientos/a-la-gente-buena-le-pasan-cosas-malas/",
       links: {
         presave: "https://orcd.co/algblpcm",
+        // Enlace del álbum en Spotify. Mientras esté vacío, la landing muestra
+        // "Escuchar el álbum" como no disponible. Pega aquí la URL del álbum
+        // (https://open.spotify.com/album/...) y ejecuta `npm run build`.
         spotify: "",
+        // Enlace del álbum en YouTube (playlist o Topic). Mismo funcionamiento.
         youtube: "",
         appleMusic: "",
         instagram: "https://www.instagram.com/afrxpx/"
