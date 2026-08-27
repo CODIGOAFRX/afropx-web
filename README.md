@@ -247,6 +247,8 @@ Antes de desplegar:
 
 ## Documentación
 
+- [Reglas para agentes de código](AGENTS.md)
+- [Traspaso completo para Claude](docs/CLAUDE-HANDOFF.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Configuración de Cloudflare, D1, Resend y Turnstile](docs/CLOUDFLARE-SETUP.md)
 - [Operación del calendario y las reservas](docs/OPERATIONS.md)
