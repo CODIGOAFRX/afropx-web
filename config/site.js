@@ -82,14 +82,16 @@ export const SITE_CONFIG = {
       path: "/lanzamientos/a-la-gente-buena-le-pasan-cosas-malas/",
       links: {
         presave: "https://orcd.co/algblpcm",
-        // Enlace del álbum en Spotify. Mientras esté vacío, la landing muestra
-        // "Escuchar el álbum" como no disponible. Pega aquí la URL del álbum
-        // (https://open.spotify.com/album/...) y ejecuta `npm run build`.
-        spotify: "",
-        // Enlace del álbum en YouTube (playlist o Topic). Mismo funcionamiento.
-        youtube: "",
+        spotify: "https://open.spotify.com/album/19rk0pEdhyUEYFbilSR6lR",
+        youtube: "https://www.youtube.com/watch?v=Y3mF1eDZ7CM",
         appleMusic: "",
         instagram: "https://www.instagram.com/afrxpx/"
+      },
+      // Cuenta atrás de cada enlace de la landing, en hora de Madrid.
+      // Al llegar a cero el enlace pasa a su estado "ya disponible" sin recargar.
+      countdowns: {
+        spotify: "2026-08-28T00:00:00+02:00",
+        youtube: "2026-08-28T20:30:00+02:00"
       },
       tracks: [
         "A la gente buena le pasan cosas malas",

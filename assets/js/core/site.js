@@ -28,28 +28,93 @@ function hydrateContacts() {
   });
 }
 
+const RELEASE_TICK_MS = 1_000;
+
+function parseInstant(value) {
+  const time = Date.parse(String(value || ""));
+  return Number.isFinite(time) ? time : null;
+}
+
+function formatRemaining(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1_000));
+  const pad = (value) => String(value).padStart(2, "0");
+  const days = Math.floor(total / 86_400);
+  const clock = `${pad(Math.floor((total % 86_400) / 3_600))}:${pad(
+    Math.floor((total % 3_600) / 60)
+  )}:${pad(total % 60)}`;
+  return days > 0 ? `${days}D ${clock}` : clock;
+}
+
+function readReleaseLink(link, release) {
+  const key = link.dataset.releaseLink;
+  return {
+    link,
+    url: String(release.links[key] || link.getAttribute("href") || "").trim(),
+    note: link.querySelector("[data-release-note]"),
+    output: link.querySelector("[data-release-countdown]"),
+    target: parseInstant(release.countdowns?.[key]),
+    // Un enlace "gated" permanece bloqueado hasta que la cuenta atrás llega a cero,
+    // aunque ya exista la URL: es el caso de un vídeo todavía privado.
+    gated: link.dataset.countdownGate === "true"
+  };
+}
+
+// Devuelve true cuando el enlace ya no necesita seguir refrescándose.
+function paintReleaseLink(entry, now) {
+  const { link, url, note, output, target, gated } = entry;
+  const remaining = target === null ? 0 : target - now;
+  const released = remaining <= 0;
+  const usable = Boolean(url) && (released || !gated);
+
+  if (output) {
+    if (target !== null) output.dateTime = new Date(target).toISOString();
+    output.textContent = released ? "" : formatRemaining(remaining);
+    output.hidden = released;
+  }
+
+  if (usable) {
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.classList.remove("is-unavailable");
+    link.removeAttribute("aria-disabled");
+  } else {
+    link.removeAttribute("href");
+    link.classList.add("is-unavailable");
+    link.setAttribute("aria-disabled", "true");
+  }
+
+  link.classList.toggle("is-released", released && usable);
+
+  if (note) {
+    const label = released
+      ? link.dataset.readyLabel
+      : usable
+        ? link.dataset.liveLabel || link.dataset.readyLabel
+        : link.dataset.pendingLabel;
+    note.textContent = label || (usable ? "Abrir enlace" : "Disponible pronto");
+  }
+
+  return released;
+}
+
 function hydrateReleaseLinks() {
   const release = getFeaturedRelease();
   if (!release?.links) return;
 
-  document.querySelectorAll("[data-release-link]").forEach((link) => {
-    const key = link.dataset.releaseLink;
-    const url = String(release.links[key] || link.getAttribute("href") || "").trim();
-    const note = link.querySelector("[data-release-note]");
-    if (url) {
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.classList.remove("is-unavailable");
-      link.removeAttribute("aria-disabled");
-      if (note) note.textContent = link.dataset.readyLabel || "Abrir enlace";
-    } else {
-      link.removeAttribute("href");
-      link.classList.add("is-unavailable");
-      link.setAttribute("aria-disabled", "true");
-      if (note) note.textContent = link.dataset.pendingLabel || "Disponible pronto";
-    }
-  });
+  const entries = [...document.querySelectorAll("[data-release-link]")].map((link) =>
+    readReleaseLink(link, release)
+  );
+  if (!entries.length) return;
+
+  // map antes de every: every cortocircuita y dejaría enlaces sin pintar.
+  const paintAll = () =>
+    entries.map((entry) => paintReleaseLink(entry, Date.now())).every(Boolean);
+
+  if (paintAll()) return;
+  const timer = window.setInterval(() => {
+    if (paintAll()) window.clearInterval(timer);
+  }, RELEASE_TICK_MS);
 }
 
 async function copyText(value, button) {

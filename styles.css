@@ -334,7 +334,16 @@ body.is-loaded .site-loader { clip-path: inset(0 0 100% 0); visibility: hidden; 
 .release-action-primary { margin-top: 1rem; padding: 1rem; background: var(--red); color: var(--black); border: 0; }
 .release-action-primary:hover { padding-right: 1.5rem; padding-left: 1.5rem; color: var(--black); }
 .release-action-primary > span:first-child, .release-action-primary em { color: rgba(0,0,0,.65); }
+.release-action-timed { grid-template-rows: auto auto; row-gap: .1rem; }
+.release-action-timed > span:first-child { grid-row: 1 / span 2; }
+.release-action-timed strong { grid-column: 2; grid-row: 1; }
+.release-action-timed em { grid-column: 2; grid-row: 2; }
+.release-countdown { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-size: .82rem; font-variant-numeric: tabular-nums; letter-spacing: .08em; white-space: nowrap; color: var(--red); }
+.release-countdown[hidden] { display: none; }
+.release-action-primary .release-countdown { color: var(--black); }
 .release-action.is-unavailable { cursor: not-allowed; opacity: .48; }
+/* La cuenta atrás sigue viva aunque el enlace esté bloqueado: no la apagamos con el resto. */
+.release-action.is-unavailable .release-countdown { opacity: 1; }
 .release-action.is-unavailable:hover { padding-right: 0; padding-left: 0; color: inherit; }
 .release-action-primary.is-unavailable:hover { padding-right: 1rem; padding-left: 1rem; }
 .release-share-note { margin: 1.5rem 0 0; color: #8e8e88; font-size: .62rem; line-height: 1.6; text-transform: uppercase; letter-spacing: .09em; overflow-wrap: anywhere; }
@@ -435,6 +444,9 @@ body.is-loaded .site-loader { clip-path: inset(0 0 100% 0); visibility: hidden; 
   .release-album-title { font-size: 13.5vw; }
   .release-action { grid-template-columns: 2rem minmax(0, 1fr); gap: .65rem; }
   .release-action em { grid-column: 2; grid-row: 2; }
+  .release-action-timed em { padding-right: 5.5rem; }
+  .release-action-timed.is-released em { padding-right: 0; }
+  .release-countdown { grid-column: 2; grid-row: 2; justify-self: end; align-self: end; font-size: .78rem; }
   .album-tracklist li { grid-template-columns: 2.5rem minmax(0, 1fr); min-height: 4.7rem; }
   .album-tracklist em { grid-column: 2; padding-bottom: .7rem; }
 }
