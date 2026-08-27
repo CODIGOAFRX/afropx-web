@@ -433,7 +433,7 @@ if (transferredQr) {
 if (release) {
   const linkInput = form?.elements.namedItem("link");
   if (linkInput && !linkInput.value) {
-    linkInput.value = release.links.presave || `${SITE_CONFIG.site.origin}${release.path}`;
+    linkInput.value = `${SITE_CONFIG.site.origin}${release.path}`;
   }
 }
 

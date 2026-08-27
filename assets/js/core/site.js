@@ -98,18 +98,36 @@ function paintReleaseLink(entry, now) {
   return released;
 }
 
-function hydrateReleaseLinks() {
+// Textos que pasan de "cuándo sale" a "ya está fuera" sin recargar la página.
+function paintReleaseState(targets, release, releasedAt, now) {
+  if (!targets.length || releasedAt === null) return true;
+  const released = now >= releasedAt;
+  const label = released ? release.statusReleased : release.status;
+  targets.forEach((target) => {
+    target.textContent = label || "";
+    target.classList.toggle("is-released", released);
+  });
+  return released;
+}
+
+function hydrateRelease() {
   const release = getFeaturedRelease();
   if (!release?.links) return;
 
   const entries = [...document.querySelectorAll("[data-release-link]")].map((link) =>
     readReleaseLink(link, release)
   );
-  if (!entries.length) return;
+  const states = [...document.querySelectorAll("[data-release-state]")];
+  if (!entries.length && !states.length) return;
+  const releasedAt = parseInstant(release.releasedAt);
 
-  // map antes de every: every cortocircuita y dejaría enlaces sin pintar.
-  const paintAll = () =>
-    entries.map((entry) => paintReleaseLink(entry, Date.now())).every(Boolean);
+  // map antes de every: every cortocircuita y dejaría elementos sin pintar.
+  const paintAll = () => {
+    const now = Date.now();
+    const done = entries.map((entry) => paintReleaseLink(entry, now));
+    done.push(paintReleaseState(states, release, releasedAt, now));
+    return done.every(Boolean);
+  };
 
   if (paintAll()) return;
   const timer = window.setInterval(() => {
@@ -200,7 +218,7 @@ function initEnhancedReveals() {
 }
 
 hydrateContacts();
-hydrateReleaseLinks();
+hydrateRelease();
 initCopyAndShare();
 initEnhancedReveals();
 initAnalytics();

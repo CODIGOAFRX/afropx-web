@@ -150,7 +150,7 @@ cardButton?.addEventListener("click", () => {
 const featured = getFeaturedRelease();
 const defaultUrl =
   new URLSearchParams(window.location.search).get("url") ||
-  featured?.links?.presave ||
+  (featured?.path ? `${SITE_CONFIG.site.origin}${featured.path}` : "") ||
   SITE_CONFIG.site.origin;
 const urlInput = form?.elements.namedItem("url");
 if (urlInput && !urlInput.value) urlInput.value = defaultUrl;

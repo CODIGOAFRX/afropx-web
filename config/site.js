@@ -72,7 +72,10 @@ export const SITE_CONFIG = {
       artist: "AfroPX",
       type: "Álbum",
       year: 2026,
-      status: "Próximamente",
+      // Instante de salida y los dos textos de estado que la web alterna sola.
+      releasedAt: "2026-08-28T00:00:00+02:00",
+      status: "28.08.2026 · 00:00",
+      statusReleased: "Ya disponible",
       trackCount: 12,
       featured: true,
       description:
@@ -81,7 +84,6 @@ export const SITE_CONFIG = {
       socialImage: "/assets/images/algblpcm-og-final.jpg",
       path: "/lanzamientos/a-la-gente-buena-le-pasan-cosas-malas/",
       links: {
-        presave: "https://orcd.co/algblpcm",
         spotify: "https://open.spotify.com/album/19rk0pEdhyUEYFbilSR6lR",
         youtube: "https://www.youtube.com/watch?v=Y3mF1eDZ7CM",
         appleMusic: "",
@@ -365,10 +367,10 @@ export const SITE_CONFIG = {
     },
     platforms: [
       {
-        id: "presave",
-        label: "Preguardar el álbum",
+        id: "album-spotify",
+        label: "El álbum en Spotify",
         note: "A la gente buena le pasan cosas malas",
-        url: "https://orcd.co/algblpcm",
+        url: "https://open.spotify.com/album/19rk0pEdhyUEYFbilSR6lR",
         enabled: true,
         featured: true
       },
