@@ -30,6 +30,7 @@ La web sustituye varias herramientas externas y reúne en un único dominio:
 - precios y portfolio de Mixing;
 - calendario para solicitar sesiones;
 - panel privado para gestionar reservas y disponibilidad;
+- agenda diaria de promoción en redes del álbum;
 - correos automáticos al cliente y al administrador;
 - herramientas para generar QR y tarjetas promocionales.
 
@@ -79,6 +80,16 @@ Flujo público de cinco pasos. La solicitud queda pendiente. El usuario seleccio
 ### Administración `/admin/`
 
 Panel privado protegido con contraseña de servidor y sesión firmada. Permite revisar solicitudes, cambiar estados, guardar notas, reenviar correos, exportar CSV, editar horario, bloquear franjas y crear excepciones.
+
+El apartado *Promoción en redes* muestra qué toca publicar hoy, con la descripción completa de cada tarea, permite navegar a otros días, deja marcar cada tarea como hecha y lista los próximos días con contenido. Está pensado para consultarlo desde el móvil cada día.
+
+## Cómo funciona la promoción en redes
+
+El plan vive en `config/promo-plan.js`: un volcado del calendario privado `ALGBLPCM` de Google Calendar, en `Europe/Madrid`, con una entrada por evento (fecha, hora, tipo, título y la descripción íntegra).
+
+No hay integración en directo con Google Calendar. Si el calendario cambia o empieza un mes nuevo, hay que volver a volcar el plan en ese archivo y desplegar. El `id` de cada tarea es estable: D1 guarda contra él si la tarea está hecha, en la tabla `promo_task_state`, de modo que el estado se comparte entre el móvil y el ordenador.
+
+`GET /api/admin/promo` resuelve el día actual en `Europe/Madrid` en el servidor y acepta `?date=YYYY-MM-DD`. `PATCH /api/admin/promo` marca o desmarca una tarea y solo acepta identificadores que existan en el plan. Si la migración `0002` no está aplicada, el apartado se muestra en modo solo lectura en lugar de romper el panel.
 
 ### Herramientas
 
@@ -163,6 +174,7 @@ E:\MUSICA\AfroPX Web\
 ├─ CLAUDE.md                 entrada automática para Claude Code
 ├─ README.md                 descripción general y operación rápida
 ├─ config\site.js            contenido público y configuración inicial
+├─ config\promo-plan.js      plan de promoción volcado del calendario
 ├─ functions\                backend de Cloudflare
 │  ├─ api\booking\          API pública de reservas
 │  ├─ api\admin\            API privada
@@ -264,7 +276,8 @@ No ejecutes ese comando por iniciativa propia.
 
 - Completar nombre legal, NIF/CIF, domicilio, retención y jurisdicción.
 - Añadir enlaces musicales que todavía no se hayan publicado.
-- Integrar Google Calendar solo si se diseña explícitamente la sincronización, autenticación y resolución de conflictos.
+- Resincronizar `config/promo-plan.js` cuando cambie el calendario `ALGBLPCM` o empiece un mes nuevo.
+- Integrar Google Calendar en directo solo si se diseña explícitamente la sincronización, autenticación y resolución de conflictos.
 - Diseñar pagos únicamente en un proyecto separado con condiciones comerciales, devoluciones, seguridad y pruebas.
 
 ## Prompt recomendado para iniciar una tarea con Claude

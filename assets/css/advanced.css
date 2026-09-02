@@ -1616,6 +1616,187 @@ select:disabled {
   letter-spacing: .1em;
 }
 
+.admin-heading-note {
+  color: var(--grey);
+  text-transform: uppercase;
+  font-size: .63rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+
+.promo-board {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.promo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.promo-day-label {
+  min-width: 0;
+  display: grid;
+  gap: .3rem;
+}
+
+.promo-day-label strong {
+  text-transform: uppercase;
+  font-size: clamp(1.15rem, 3.6vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+
+.promo-day-label span {
+  color: var(--grey);
+  text-transform: uppercase;
+  font-size: .63rem;
+  letter-spacing: .1em;
+}
+
+.promo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.promo-tasks {
+  display: grid;
+  gap: 1px;
+  background: rgba(255, 255, 255, .18);
+}
+
+.promo-task {
+  min-width: 0;
+  padding: 1.5rem;
+  border-left: 3px solid rgba(255, 255, 255, .25);
+  background: var(--panel);
+}
+
+.promo-task[data-type="publicacion"] { border-left-color: var(--red); }
+.promo-task[data-type="cta"] { border-left-color: var(--cyan); }
+.promo-task[data-type="stories"] { border-left-color: var(--paper); }
+.promo-task[data-type="revision"] { border-left-color: var(--warning); }
+
+.promo-task[data-done="true"] {
+  opacity: .55;
+}
+
+.promo-task header {
+  margin-bottom: .8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+}
+
+.promo-time {
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: -.01em;
+}
+
+.promo-badge {
+  padding: .2rem .5rem;
+  border: 1px solid currentColor;
+  color: var(--grey);
+  text-transform: uppercase;
+  font-size: .58rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.promo-task[data-type="publicacion"] .promo-badge { color: var(--red); }
+.promo-task[data-type="cta"] .promo-badge { color: var(--cyan); }
+.promo-task[data-type="revision"] .promo-badge { color: var(--warning); }
+
+.promo-task h3 {
+  margin: 0 0 .9rem;
+  text-transform: uppercase;
+  font-size: clamp(1.05rem, 3vw, 1.6rem);
+  line-height: 1.05;
+  letter-spacing: -.04em;
+}
+
+.promo-description {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--grey);
+  white-space: pre-line;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.promo-done {
+  margin-top: 1.2rem;
+}
+
+.promo-task[data-done="true"] .promo-done {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.promo-upcoming {
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+}
+
+.promo-upcoming h3 {
+  margin: 0 0 1rem;
+  color: var(--grey);
+  text-transform: uppercase;
+  font-size: .67rem;
+  letter-spacing: .1em;
+}
+
+.promo-upcoming-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  list-style: none;
+}
+
+.promo-upcoming-list li {
+  min-width: 0;
+  padding: .6rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.promo-upcoming-day {
+  flex: 0 0 auto;
+  min-width: 10rem;
+  text-align: left;
+}
+
+.promo-upcoming-detail {
+  min-width: 0;
+  color: var(--grey);
+  font-size: .75rem;
+}
+
+.promo-empty {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--panel);
+  color: var(--grey);
+  font-size: .82rem;
+}
+
+.promo-warning {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--warning);
+  color: var(--warning);
+  font-size: .76rem;
+}
+
 .admin-filters {
   margin-bottom: 1rem;
   display: grid;
@@ -2399,6 +2580,31 @@ select:disabled {
   .admin-setting-grid,
   .admin-mini-form {
     grid-template-columns: 1fr;
+  }
+
+  .promo-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .promo-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .promo-task {
+    padding: 1.1rem;
+  }
+
+  .promo-upcoming-list li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .4rem;
+  }
+
+  .promo-upcoming-day {
+    min-width: 0;
   }
 
   .admin-mini-form .wide {

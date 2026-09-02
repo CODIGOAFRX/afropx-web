@@ -17,9 +17,13 @@ const settingsForm = document.querySelector("[data-settings-form]");
 const weeklyGrid = document.querySelector("[data-weekly-grid]");
 const settingsSubmit = document.querySelector("[data-settings-submit]");
 const settingsStatus = document.querySelector("[data-settings-status]");
+const promoBoard = document.querySelector("[data-promo-board]");
+const promoPlanNote = document.querySelector("[data-promo-plan-note]");
+const promoSource = document.querySelector("[data-promo-source]");
 
 let currentBooking = null;
 let settingsState = null;
+let promoDate = null;
 
 function showStatus(message, kind = "") {
   statusRegion.textContent = message;
@@ -534,6 +538,211 @@ document.querySelector("[data-export-csv]")?.addEventListener("click", async () 
   }
 });
 
+const promoDayFormatter = new Intl.DateTimeFormat("es-ES", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC"
+});
+
+const promoShortFormatter = new Intl.DateTimeFormat("es-ES", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC"
+});
+
+/** Formatea una fecha del plan sin depender de la zona del navegador. */
+function formatPromoDate(isoDate, formatter = promoDayFormatter) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return formatter.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function shiftPromoDate(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+function promoButton(label, onClick, className = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renderPromoTask(task, payload) {
+  const article = document.createElement("article");
+  article.className = "promo-task";
+  article.dataset.type = task.type;
+  article.dataset.done = String(task.done);
+
+  const head = document.createElement("header");
+  const time = document.createElement("span");
+  time.className = "promo-time";
+  time.textContent = `${task.time}–${task.endTime}`;
+  const badge = document.createElement("span");
+  badge.className = "promo-badge";
+  badge.textContent = payload.types[task.type] || task.type;
+  head.append(time, badge);
+
+  const title = document.createElement("h3");
+  title.textContent = task.title;
+
+  const description = document.createElement("p");
+  description.className = "promo-description";
+  description.textContent = task.description;
+
+  article.append(head, title, description);
+
+  if (payload.stateAvailable) {
+    const toggle = promoButton(
+      task.done ? "Hecho" : "Marcar como hecho",
+      async (event) => {
+        event.currentTarget.disabled = true;
+        await togglePromoTask(task.id, !task.done);
+      },
+      "promo-done"
+    );
+    toggle.setAttribute("aria-pressed", String(task.done));
+    article.append(toggle);
+  }
+
+  return article;
+}
+
+function renderPromoUpcoming(payload) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "promo-upcoming";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Próximos días";
+  wrapper.append(heading);
+
+  if (!payload.upcoming.length) {
+    const empty = document.createElement("p");
+    empty.className = "promo-empty";
+    empty.textContent = "No queda nada más programado en el plan.";
+    wrapper.append(empty);
+    return wrapper;
+  }
+
+  const list = document.createElement("ul");
+  list.className = "promo-upcoming-list";
+  payload.upcoming.forEach((day) => {
+    const item = document.createElement("li");
+    const link = promoButton(
+      formatPromoDate(day.date, promoShortFormatter),
+      () => loadPromo(day.date),
+      "promo-upcoming-day"
+    );
+    const detail = document.createElement("span");
+    detail.className = "promo-upcoming-detail";
+    detail.textContent = day.tasks
+      .map((task) => `${task.time} ${task.title}`)
+      .join(" · ");
+    item.append(link, detail);
+    list.append(item);
+  });
+
+  wrapper.append(list);
+  return wrapper;
+}
+
+function renderPromo(payload) {
+  promoDate = payload.selectedDate;
+  const isToday = payload.selectedDate === payload.today;
+
+  if (promoPlanNote) {
+    promoPlanNote.textContent = `${payload.progress.done} / ${payload.progress.total} hechas`;
+  }
+  if (promoSource) {
+    promoSource.textContent = `Plan volcado del calendario ${payload.plan.calendarName} (${payload.plan.timezone}) el ${payload.plan.syncedAt}. La web no consulta Google Calendar en directo: si cambias el calendario, hay que volver a volcar el plan.`;
+  }
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "promo-toolbar";
+
+  const label = document.createElement("div");
+  label.className = "promo-day-label";
+  const strong = document.createElement("strong");
+  strong.textContent = formatPromoDate(payload.selectedDate);
+  const meta = document.createElement("span");
+  meta.textContent = isToday ? "Hoy" : `Hoy es ${formatPromoDate(payload.today, promoShortFormatter)}`;
+  label.append(strong, meta);
+
+  const nav = document.createElement("div");
+  nav.className = "promo-nav";
+  nav.append(
+    promoButton("Día anterior", () =>
+      loadPromo(shiftPromoDate(payload.selectedDate, -1))
+    ),
+    promoButton("Hoy", () => loadPromo(payload.today)),
+    promoButton("Día siguiente", () =>
+      loadPromo(shiftPromoDate(payload.selectedDate, 1))
+    )
+  );
+  toolbar.append(label, nav);
+
+  const tasks = document.createElement("div");
+  tasks.className = "promo-tasks";
+  if (payload.tasks.length) {
+    tasks.append(
+      ...payload.tasks.map((task) => renderPromoTask(task, payload))
+    );
+  } else {
+    const empty = document.createElement("p");
+    empty.className = "promo-empty";
+    empty.textContent = isToday
+      ? "Hoy no hay nada programado. Día libre de promoción."
+      : "Ese día no hay nada programado.";
+    tasks.append(empty);
+  }
+
+  const children = [toolbar, tasks, renderPromoUpcoming(payload)];
+
+  if (!payload.stateAvailable) {
+    const warning = document.createElement("p");
+    warning.className = "promo-warning";
+    warning.textContent =
+      "Solo lectura: falta aplicar la migración de promoción en la base de datos.";
+    children.splice(1, 0, warning);
+  }
+
+  promoBoard.replaceChildren(...children);
+}
+
+async function loadPromo(date) {
+  if (!promoBoard) return;
+  try {
+    const query = date ? `?date=${encodeURIComponent(date)}` : "";
+    renderPromo(await api(`/api/admin/promo${query}`));
+  } catch (error) {
+    const failure = document.createElement("p");
+    failure.className = "promo-warning";
+    failure.textContent = error.message;
+    promoBoard.replaceChildren(failure);
+  }
+}
+
+async function togglePromoTask(taskId, done) {
+  showStatus(done ? "Marcando tarea…" : "Desmarcando tarea…");
+  try {
+    await api("/api/admin/promo", {
+      method: "PATCH",
+      body: JSON.stringify({ taskId, done })
+    });
+    await loadPromo(promoDate);
+    showStatus(done ? "Tarea marcada como hecha." : "Tarea reabierta.", "success");
+  } catch (error) {
+    await loadPromo(promoDate);
+    showStatus(error.message, "error");
+  }
+}
+
 async function initialize() {
   showStatus("Cargando panel…");
   try {
@@ -550,7 +759,7 @@ async function initialize() {
     renderSettings(settings);
     blockList.replaceChildren();
     exceptionList.replaceChildren();
-    await Promise.all([refreshBlocks(), refreshExceptions()]);
+    await Promise.all([refreshBlocks(), refreshExceptions(), loadPromo()]);
     showStatus("Panel actualizado.", "success");
   } catch (error) {
     showStatus(error.message, "error");

@@ -32,12 +32,13 @@ En producción están activos:
 - correos transaccionales mediante Resend;
 - confirmación de reservas desde administración;
 - disponibilidad semanal, bloqueos y excepciones editables;
+- agenda diaria de promoción en redes dentro del panel privado;
 - analítica agregada sin PII.
 
 No están activos:
 
 - pagos online o Stripe;
-- sincronización con Google Calendar;
+- sincronización en directo con Google Calendar: el plan de promoción es un volcado estático en `config/promo-plan.js`, no una consulta a la API de Google;
 - integración automática con Spotify o YouTube;
 - enlaces todavía no publicados de Apple Music, TikTok o el álbum en YouTube.
 
@@ -118,19 +119,21 @@ Cloudflare D1
 - `assets/dist/`: bundles generados por esbuild. No los edites a mano.
 - `assets/images/`: imágenes originales y variantes optimizadas.
 - `config/site.js`: fuente central de contenido público y valores iniciales.
+- `config/promo-plan.js`: volcado del calendario `ALGBLPCM` con el plan diario de promoción del álbum.
 
 ### Backend
 
 - `functions/api/booking/`: configuración, disponibilidad y creación de reservas.
 - `functions/api/admin-session/`: login y logout del panel.
-- `functions/api/admin/`: resumen, reservas, estados, correos, horarios, bloqueos, excepciones y CSV.
+- `functions/api/admin/`: resumen, reservas, estados, correos, horarios, bloqueos, excepciones, CSV y promoción en redes.
+- `functions/lib/promo.ts`: validación del plan de promoción y selección del día.
 - `functions/lib/`: lógica compartida de sesión, disponibilidad, correo, D1, tiempo, validación y seguridad.
 - `functions/admin/_middleware.ts`: protege las páginas de administración.
 - `functions/api/admin/_middleware.ts`: protege toda la API privada y valida el origen en mutaciones.
 
 ### Datos
 
-La única migración actual es `migrations/0001_initial.sql`. Sus tablas principales son:
+Las migraciones actuales son `migrations/0001_initial.sql` y `migrations/0002_promo_tasks.sql`. Sus tablas principales son:
 
 - `booking_settings`
 - `availability_rules`
@@ -142,6 +145,7 @@ La única migración actual es `migrations/0001_initial.sql`. Sus tablas princip
 - `rate_limits`
 - `analytics_daily`
 - `admin_audit`
+- `promo_task_state`
 
 No edites una migración que ya se haya aplicado en producción. Crea una migración numerada nueva y añade pruebas para cualquier cambio de esquema.
 
@@ -155,7 +159,7 @@ No edites una migración que ya se haya aplicado en producción. Crea una migrac
 | `/escuchar/` | Smart links oficiales |
 | `/mixing/` | Servicios de Pedro / Audio |
 | `/mixing/reservar/` | Calendario y solicitud de reserva |
-| `/admin/` | Panel privado |
+| `/admin/` | Panel privado: reservas y promoción en redes |
 | `/herramientas/qr/` | Generador de QR |
 | `/herramientas/tarjetas/` | Generador de tarjetas sociales |
 | `/legal/*` | Privacidad, cookies y aviso legal |
@@ -179,6 +183,7 @@ API privada:
 - `/api/admin/blocks`
 - `/api/admin/exceptions`
 - `/api/admin/export`
+- `/api/admin/promo`
 
 ## 6. Flujo de reservas
 
@@ -214,6 +219,8 @@ Resend envía actualmente:
 Los intentos se guardan en `email_log` con estado `sent`, `failed` o `disabled`. El panel permite reintentar envíos. El dominio remitente de producción está verificado, pero las claves siguen siendo secretos externos al repositorio.
 
 ## 8. Fuente de verdad y edición
+
+Usa `config/promo-plan.js` para el plan de promoción en redes. Es una copia del calendario privado `ALGBLPCM` en `Europe/Madrid`; la web no consulta Google Calendar en tiempo real. Si el calendario cambia, hay que volcarlo de nuevo y desplegar. No cambies el `id` de una tarea ya publicada: D1 guarda el estado "hecha" contra ese identificador.
 
 Usa `config/site.js` para contenido público:
 
@@ -313,7 +320,7 @@ La segunda orden afecta producción y requiere autorización expresa.
 - Los datos legales de `config/site.js` siguen marcados como pendientes y deben completarse con datos reales del propietario.
 - El enlace del álbum en YouTube todavía puede estar vacío.
 - Apple Music y TikTok pueden seguir desactivados hasta tener enlaces oficiales.
-- Google Calendar no está integrado.
+- Google Calendar no está integrado en directo: el plan de promoción se vuelca a mano en `config/promo-plan.js` y hay que resincronizarlo cuando cambie el calendario o empiece un mes nuevo.
 - Stripe y pagos están desactivados.
 - Antes de cambiar horarios, revisa el valor vivo de D1 desde el panel; la semilla del repositorio no es necesariamente la agenda actual.
 

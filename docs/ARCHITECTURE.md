@@ -68,7 +68,8 @@ Todas las respuestas de API usan `no-store`. Las mutaciones públicas exigen un 
 - gestionar bloqueos y excepciones;
 - editar reglas semanales;
 - exportar CSV;
-- consultar resumen.
+- consultar resumen;
+- consultar la agenda diaria de promoción en redes y marcar tareas como hechas.
 
 Las mutaciones privadas también validan el origen. Cada acción sensible se registra en `admin_audit`.
 
@@ -84,6 +85,7 @@ Las mutaciones privadas también validan el origen. Cada acción sensible se reg
 - `rate_limits`: contadores temporales con clave de cliente hasheada.
 - `analytics_daily`: recuentos agregados.
 - `admin_audit`: historial administrativo.
+- `promo_task_state`: qué tareas del plan de promoción están hechas. El contenido del plan no está en D1: vive en `config/promo-plan.js`.
 
 ## Prevención de reserva doble
 

@@ -27,6 +27,7 @@ El proyecto está desplegado y operativo en producción sobre Cloudflare Pages.
 - Área profesional de Mixing con servicios, tarifas, trabajos, proceso y FAQ.
 - Calendario de reservas conectado a disponibilidad real en `Europe/Madrid`.
 - Panel privado para administrar agenda, solicitudes y correos.
+- Agenda diaria de promoción en redes dentro del panel, con el plan del álbum.
 - Correos automáticos de recepción y confirmación mediante Resend.
 - Herramientas locales para crear códigos QR y tarjetas promocionales.
 - Analítica agregada propia, sin cookies publicitarias ni datos personales.
@@ -42,7 +43,7 @@ El proyecto está desplegado y operativo en producción sobre Cloudflare Pages.
 | `/escuchar/` | Smart links oficiales |
 | `/mixing/` | Servicios de Pedro / Audio |
 | `/mixing/reservar/` | Calendario y solicitud de reserva |
-| `/admin/` | Panel privado de reservas |
+| `/admin/` | Panel privado: reservas y promoción en redes |
 | `/herramientas/qr/` | Generador de códigos QR |
 | `/herramientas/tarjetas/` | Generador de tarjetas para redes |
 
@@ -132,6 +133,7 @@ Cloudflare Pages Functions
 Cloudflare D1
   ├─ reservas y slots
   ├─ horarios, bloqueos y excepciones
+  ├─ tareas de promoción marcadas como hechas
   ├─ registros de correo
   └─ auditoría y analítica agregada
 ```
@@ -183,6 +185,12 @@ Edita [config/site.js](config/site.js) para modificar:
 
 Los horarios guardados desde el panel viven en D1 y prevalecen sobre la configuración inicial.
 
+### Plan de promoción en redes
+
+[config/promo-plan.js](config/promo-plan.js) contiene el volcado del calendario privado `ALGBLPCM` (`Europe/Madrid`) con las tareas diarias de promoción del álbum. El apartado *Promoción en redes* de `/admin/` lee ese archivo y muestra qué toca hacer hoy, con la descripción íntegra del evento.
+
+No hay sincronización en directo con Google Calendar: si cambias el calendario, hay que volver a volcar el plan en ese archivo y desplegar. En D1 solo se guarda qué tareas quedan marcadas como hechas, para que el estado sea el mismo desde el móvil y desde el ordenador.
+
 ### Variables y secretos
 
 Producción utiliza, entre otros:
@@ -203,6 +211,7 @@ Nunca añadas valores reales al repositorio, al README, a `config/site.js` ni a 
 admin/                 panel privado y acceso
 assets/                estilos, imágenes, JS fuente y bundles
 config/site.js         contenido y configuración central
+config/promo-plan.js   plan de promoción volcado del calendario
 functions/             Cloudflare Pages Functions
 migrations/            esquema y semilla de D1
 mixing/reservar/       calendario público de reservas

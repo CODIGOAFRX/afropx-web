@@ -3,7 +3,7 @@ import {
   type StatementSync,
   type SQLInputValue
 } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 type BindValue = SQLInputValue;
@@ -127,10 +127,14 @@ export class SqliteD1Database {
 
 export function createMigratedDatabase(): SqliteD1Database {
   const database = new SqliteD1Database();
-  const migration = readFileSync(
-    path.resolve("migrations/0001_initial.sql"),
-    "utf8"
-  );
-  database.sqlite.exec(migration);
+  const directory = path.resolve("migrations");
+  const files = readdirSync(directory)
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+
+  for (const file of files) {
+    database.sqlite.exec(readFileSync(path.join(directory, file), "utf8"));
+  }
+
   return database;
 }

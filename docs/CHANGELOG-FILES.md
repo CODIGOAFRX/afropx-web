@@ -7,7 +7,7 @@ Registro agrupado de esta ampliación. `dist/`, `.wrangler/`, `.dev.vars`, `wran
 - Configuración/build: `config/site.js`, `package.json`, `package-lock.json`, `tsconfig.json`, `vitest.config.js`, `.env.example`, `.dev.vars.example`, `wrangler.example.jsonc`, `_routes.json`.
 - Scripts: `scripts/build.mjs`, `scripts/check-site.mjs`, `scripts/images.mjs`.
 - Backend: `functions/_middleware.ts`, `functions/lib/*`, `functions/api/booking/*`, `functions/api/admin/*`, `functions/api/events.ts`.
-- Base de datos: `migrations/0001_initial.sql`.
+- Base de datos: `migrations/0001_initial.sql`, `migrations/0002_promo_tasks.sql`.
 - Frontend fuente: `assets/js/core/*`, `assets/js/pages/*`, `assets/js/integrations/*`, `assets/css/advanced.css`.
 - Bundles: `assets/dist/site.js`, `booking.js`, `smart-links.js`, `qr.js`, `cards.js`, `admin.js`.
 - Rutas: `mixing/reservar/`, `escuchar/`, `herramientas/qr/`, `herramientas/tarjetas/`, `admin/`, `legal/*`, `404.html`.
