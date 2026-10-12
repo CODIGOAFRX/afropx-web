@@ -20,12 +20,14 @@ const entryPoints = {
   qr: "assets/js/pages/qr.js",
   cards: "assets/js/pages/cards.js",
   admin: "assets/js/pages/admin.js",
-  "admin-login": "assets/js/pages/admin-login.js"
+  "admin-login": "assets/js/pages/admin-login.js",
+  studio: "assets/js/pages/studio.js"
 };
 
 const versionedAssets = [
   "styles.css",
   "assets/css/advanced.css",
+  "assets/css/studio.css",
   "script.js",
   ...Object.keys(entryPoints).map((name) => `assets/dist/${name}.js`)
 ];
@@ -99,7 +101,8 @@ const publishEntries = [
   "assets/css",
   "assets/dist",
   "assets/icons",
-  "assets/images"
+  "assets/images",
+  "assets/video"
 ];
 
 async function preparePublishDirectory() {

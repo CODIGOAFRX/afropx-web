@@ -3,30 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mixing & Mastering — Pedro / AfroPX</title>
-  <meta name="description" content="Servicios profesionales de mezcla y mastering por Pedro, ingeniero de audio titulado con experiencia desde 2018.">
+  <title>AFRX Studios · Mixing & Mastering</title>
+  <meta name="description" content="AFRX Studios: grabación, mezcla y mastering por Pedro, ingeniero de audio titulado con experiencia desde 2018.">
   <meta name="theme-color" content="#050505">
   <link rel="canonical" href="https://afropxmusic.com/mixing/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://afropxmusic.com/mixing/">
-  <meta property="og:title" content="Pedro — Mixing & Mastering Engineer">
-  <meta property="og:description" content="Mezcla y mastering para música urbana. Experiencia, criterio y una escucha honesta.">
-  <meta property="og:image" content="https://afropxmusic.com/assets/images/og-afropx.jpg">
-  <meta property="og:image:alt" content="Pedro, ingeniero de mezcla y mastering">
+  <meta property="og:title" content="AFRX Studios · Mixing & Mastering">
+  <meta property="og:description" content="Grabación, mezcla y mastering para música urbana. Experiencia, criterio y una escucha honesta.">
+  <meta property="og:image" content="https://afropxmusic.com/assets/images/og-estudio.jpg">
+  <meta property="og:image:alt" content="AFRX Studios: dos pantallas, monitores de estudio y luz ambiente">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="/assets/video/estudio-sala.webp" media="(min-aspect-ratio: 4/5)">
+  <link rel="preload" as="image" href="/assets/video/estudio-sala-m.webp" media="(max-aspect-ratio: 4/5)">
   <link rel="stylesheet" href="/styles.css?v=e5b3cf1411">
   <link rel="stylesheet" href="/assets/css/advanced.css?v=f9a45aab7f">
+  <link rel="stylesheet" href="/assets/css/studio.css?v=b4c7f60796">
   <script src="/script.js?v=68d8513367" defer></script>
   <script type="module" src="/assets/dist/site.js?v=9a3bd871f3"></script>
+  <script type="module" src="/assets/dist/studio.js?v=7db44d0e88"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "ProfessionalService",
-        "name": "Pedro / Mixing & Mastering",
+        "name": "AFRX Studios",
+        "alternateName": "Pedro / Mixing & Mastering",
+        "sameAs": ["https://www.instagram.com/afrxstudios/"],
         "url": "https://afropxmusic.com/mixing/",
+        "image": "https://afropxmusic.com/assets/images/og-estudio.jpg",
         "email": "contacto@afropxmusic.com",
         "telephone": "+34685585342",
         "founder": {
@@ -76,13 +83,13 @@
   }
   </script>
 </head>
-<body class="mixing-page">
+<body class="mixing-page studio-film-page">
   <a class="skip-link" href="#main">Saltar al contenido</a>
-  <div class="site-loader" aria-hidden="true"><span>MIX</span><span class="loader-x">/ MASTER</span></div>
+  <div class="site-loader" aria-hidden="true"><span>AFRX</span><span class="loader-x">/ STUDIOS</span></div>
 
   <header class="site-header site-header-dark" data-header>
     <a class="brand" href="/" aria-label="Volver a AfroPX">
-      <span>AFRO</span><span class="brand-mark">PX</span><small>/ AUDIO</small>
+      <span>AFR</span><span class="brand-mark">X</span><small>/ STUDIOS</small>
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="sr-only">Abrir menú</span><span></span><span></span>
@@ -98,157 +105,196 @@
   </header>
 
   <main id="main">
-    <section class="studio-hero" id="top" aria-labelledby="studio-title">
-      <div class="studio-grid-bg" aria-hidden="true"></div>
-      <div class="studio-hero-copy">
-        <p class="eyebrow reveal">Pedro · Ingeniero de audio titulado</p>
-        <h1 id="studio-title" class="studio-title reveal">MIXING<br><span>&</span> MASTERING</h1>
-        <div class="studio-intro reveal">
-          <p>Desde 2018</p>
-          <p>Sonido con intención.<br>Decisiones que sirven a la canción.</p>
+    <!--
+      Película del estudio. Sin JavaScript o con movimiento reducido, cada capítulo
+      se muestra como una sección normal con su póster. Con JavaScript, el escenario
+      queda fijo y el scroll controla el tiempo de cada vídeo.
+    -->
+    <section class="film" id="top" data-film aria-label="El estudio">
+      <div class="film-stage" aria-hidden="true">
+        <div class="film-layer" data-film-layer>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-sala-m.webp">
+            <img src="/assets/video/estudio-sala.webp" alt="" width="1600" height="900" fetchpriority="high">
+          </picture>
+          <video muted playsinline preload="none" data-src="/assets/video/estudio-sala.mp4" data-src-mobile="/assets/video/estudio-sala-m.mp4"></video>
         </div>
-        <a class="button button-red studio-booking-cta reveal" href="/mixing/reservar/" data-booking-link>Reserva</a>
-      </div>
-      <figure class="studio-portrait studio-portrait-double image-reveal">
-        <img src="/assets/images/drive-double.webp" alt="Doble silueta en espejo de Pedro sobre fondo blanco" width="1800" height="1350">
-        <figcaption>Pedro / Doble escucha / Audio engineer</figcaption>
-      </figure>
-      <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </section>
-
-    <section class="studio-about section" aria-labelledby="studio-about-title">
-      <div class="section-label dark reveal"><span>01</span><span>Sobre mí</span></div>
-      <div class="studio-about-grid">
-        <h2 id="studio-about-title" class="display-title reveal">La mezcla no es maquillaje. Es dirección.</h2>
-        <div class="about-body reveal">
-          <p>Me llamo Pedro. Soy ingeniero de audio titulado y llevo mezclando y masterizando desde 2018, especialmente dentro de la música urbana.</p>
-          <p>Trabajo cada proyecto desde su identidad: voces con presencia, bajos que sostienen, transitorios con impacto y un master competitivo que no aplasta la emoción. La meta no es que todo suene igual; es que tu canción suene terminada y siga sonando a ti.</p>
-          <div class="fact-row"><span>2018—Hoy</span><span>Mix / Master</span><span>Urbano / Trap</span></div>
+        <div class="film-layer" data-film-layer>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-mezcla-m.webp">
+            <img src="/assets/video/estudio-mezcla.webp" alt="" width="1600" height="900" loading="lazy">
+          </picture>
+          <video muted playsinline preload="none" data-src="/assets/video/estudio-mezcla.mp4" data-src-mobile="/assets/video/estudio-mezcla-m.mp4"></video>
         </div>
+        <div class="film-layer" data-film-layer>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-escucha-m.webp">
+            <img src="/assets/video/estudio-escucha.webp" alt="" width="1600" height="900" loading="lazy">
+          </picture>
+          <video muted playsinline preload="none" data-src="/assets/video/estudio-escucha.mp4" data-src-mobile="/assets/video/estudio-escucha-m.mp4"></video>
+        </div>
+        <div class="film-layer" data-film-layer>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-grabacion-m.webp">
+            <img src="/assets/video/estudio-grabacion.webp" alt="" width="1600" height="900" loading="lazy">
+          </picture>
+          <video muted playsinline preload="none" data-src="/assets/video/estudio-grabacion.mp4" data-src-mobile="/assets/video/estudio-grabacion-m.mp4"></video>
+        </div>
+        <div class="film-shade"></div>
+        <div class="film-progress"><i data-film-progress></i></div>
+      </div>
+
+      <div class="film-chapters">
+        <article class="film-chapter film-chapter-hero" data-film-chapter style="--poster: url('/assets/video/estudio-sala.webp'); --poster-m: url('/assets/video/estudio-sala-m.webp')">
+          <div class="film-frame">
+            <div class="film-copy film-copy-hero" data-film-copy="0 0 .12 .26">
+              <p class="eyebrow">AFRX Studios · Pedro, ingeniero de audio</p>
+              <h1 class="film-title">Mixing<br><span>&amp;</span> Mastering</h1>
+              <p class="film-lede">Grabación, mezcla y master para música urbana. Desde 2018, aquí o a distancia.</p>
+              <div class="film-actions">
+                <a class="button button-red" href="/mixing/reservar/" data-booking-link>Reserva</a>
+                <a class="button button-outline" href="#tarifas">Tarifas</a>
+              </div>
+            </div>
+            <div class="film-copy film-copy-statement" data-film-copy=".42 .54 .84 .96">
+              <p>Aquí es donde<br>tu tema se termina.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-chapter" id="servicios" data-film-chapter aria-labelledby="ch-mix" style="--poster: url('/assets/video/estudio-mezcla.webp'); --poster-m: url('/assets/video/estudio-mezcla-m.webp')">
+          <div class="film-frame">
+            <div class="film-copy film-copy-service" data-film-copy=".1 .24 .76 .9">
+              <span class="film-index" aria-hidden="true">01</span>
+              <h2 id="ch-mix">Mix</h2>
+              <p>Balance, edición fina, voces con presencia, bajos que sostienen y transitorios con impacto. Una mezcla que traduce dentro y fuera del estudio.</p>
+              <ul><li>Mezcla estéreo</li><li>Revisiones acordadas</li><li>Entrega WAV de alta resolución</li></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-chapter" data-film-chapter aria-labelledby="ch-master" style="--poster: url('/assets/video/estudio-escucha.webp'); --poster-m: url('/assets/video/estudio-escucha-m.webp')">
+          <div class="film-frame">
+            <div class="film-copy film-copy-service film-copy-right" data-film-copy=".1 .24 .76 .9">
+              <span class="film-index" aria-hidden="true">02</span>
+              <h2 id="ch-master">Master</h2>
+              <p>El último control antes de publicar: tono, dinámica, nivel e imagen estéreo. Competitivo en plataformas sin aplastar la emoción.</p>
+              <ul><li>Master para streaming</li><li>Versión instrumental si se solicita</li><li>Entrega WAV + referencia</li></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-chapter film-chapter-last" data-film-chapter aria-labelledby="ch-rec" style="--poster: url('/assets/video/estudio-grabacion.webp'); --poster-m: url('/assets/video/estudio-grabacion-m.webp')">
+          <div class="film-frame">
+            <div class="film-copy film-copy-service" data-film-copy=".1 .3 2 2">
+              <span class="film-index" aria-hidden="true">03</span>
+              <h2 id="ch-rec">Grabación</h2>
+              <p>Grabas las voces en el estudio y el tema sale mezclado y masterizado. Una sola dirección sonora de principio a fin.</p>
+              <ul><li>Sesión en el estudio</li><li>Mix y master coordinados</li><li>Listo para distribución</li></ul>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="services section" id="servicios" aria-labelledby="services-title">
-      <div class="section-label reveal"><span>02</span><span>Servicios</span></div>
-      <h2 id="services-title" class="display-title reveal">Tres formas de<br>terminar el tema.</h2>
-      <div class="service-list">
-        <article class="service-card reveal">
-          <span>01</span><h3>Mix</h3>
-          <p>Balance, edición fina, tratamiento vocal, espacio, impacto y automatización. Una mezcla preparada para traducir dentro y fuera del estudio.</p>
-          <ul><li>Mezcla estéreo</li><li>Revisiones acordadas</li><li>Entrega WAV de alta resolución</li></ul>
-        </article>
-        <article class="service-card reveal">
-          <span>02</span><h3>Master</h3>
-          <p>El último control antes de publicar: tono, dinámica, nivel, imagen estéreo y compatibilidad con plataformas.</p>
-          <ul><li>Master para streaming</li><li>Versión instrumental si se solicita</li><li>Entrega WAV + referencia</li></ul>
-        </article>
-        <article class="service-card service-featured reveal">
-          <span>03</span><h3>Mix + Master</h3>
-          <p>El recorrido completo, desde las pistas exportadas hasta el archivo final. Una sola dirección sonora y una comunicación continua.</p>
-          <ul><li>Revisión técnica previa</li><li>Mix y master coordinados</li><li>Entrega lista para distribución</li></ul>
-        </article>
+    <section class="studio-manifesto" aria-labelledby="manifesto-title">
+      <h2 id="manifesto-title" class="sr-only">Sobre AFRX Studios</h2>
+      <p class="manifesto-text" data-word-reveal>La mezcla no es maquillaje. Es dirección. Tu canción tiene que sonar terminada y seguir sonando a ti.</p>
+      <div class="manifesto-foot reveal">
+        <p>Me llamo Pedro y AFRX Studios es mi estudio. Soy ingeniero de audio titulado y llevo mezclando y masterizando desde 2018, sobre todo música urbana. Trabajo cada proyecto desde su identidad, no desde una plantilla.</p>
+        <dl class="manifesto-facts">
+          <div><dt>Desde</dt><dd>2018</dd></div>
+          <div><dt>Servicios</dt><dd>Rec / Mix / Master</dd></div>
+          <div><dt>Género</dt><dd>Urbano / Trap</dd></div>
+        </dl>
       </div>
-      <p class="service-note reveal">Cada canción es distinta. El presupuesto se adapta al estado del proyecto y a lo que realmente necesita.</p>
     </section>
 
-    <section class="pricing section" id="tarifas" aria-labelledby="pricing-title">
-      <div class="section-label dark reveal"><span>03</span><span>Tarifas</span></div>
-      <div class="pricing-heading">
-        <h2 id="pricing-title" class="display-title reveal">Precios claros.<br>Sin letra pequeña.</h2>
-        <p class="reveal">Tarifas por canción. Si el proyecto necesita algo distinto, lo hablamos antes de empezar.</p>
-      </div>
-      <div class="pricing-grid">
-        <article class="price-card price-card-featured reveal">
-          <div class="price-top"><span>01</span><span>Servicio completo</span></div>
-          <h3>Grabación<br>+ Mix<br>+ Master</h3>
-          <div class="price"><strong>80</strong><span>€</span><small>/ canción</small></div>
-          <p>Sesión de grabación, mezcla completa y master final preparado para distribución.</p>
-          <a href="/mixing/reservar/?service=recording-mix-master">Reservar cita</a>
+    <section class="studio-pricing" id="tarifas" aria-labelledby="pricing-title">
+      <header class="studio-section-head reveal">
+        <h2 id="pricing-title">Precios claros.<br>Sin letra pequeña.</h2>
+        <p>Tarifas por canción. Si el proyecto necesita algo distinto, lo hablamos antes de empezar.</p>
+      </header>
+      <div class="studio-price-grid">
+        <article class="studio-price studio-price-main reveal">
+          <p class="studio-price-tag">Servicio completo</p>
+          <h3>Grabación + Mix + Master</h3>
+          <p class="studio-price-amount"><strong>80</strong><span>€ / canción</span></p>
+          <p>Sesión de grabación en el estudio, mezcla completa y master final preparado para distribución.</p>
+          <a class="button button-red" href="/mixing/reservar/?service=recording-mix-master">Reservar cita</a>
         </article>
-        <article class="price-card reveal">
-          <div class="price-top"><span>02</span><span>Trabajo a distancia</span></div>
-          <h3>Mix<br>+ Master</h3>
-          <div class="price"><strong>60</strong><span>€</span><small>/ canción</small></div>
+        <article class="studio-price reveal">
+          <p class="studio-price-tag">A distancia</p>
+          <h3>Mix + Master</h3>
+          <p class="studio-price-amount"><strong>60</strong><span>€ / canción</span></p>
           <p>Envíame las pistas bien exportadas y recibirás la mezcla y el master listos para publicar.</p>
-          <a href="/mixing/reservar/?service=remote-mix-master">Enviar proyecto</a>
+          <a class="studio-link" href="/mixing/reservar/?service=remote-mix-master">Enviar proyecto</a>
         </article>
-        <article class="price-card price-card-pack reveal">
-          <div class="price-top"><span>03</span><span>EP / Mixtape / Álbum</span></div>
-          <h3>Más de<br>5 canciones</h3>
-          <div class="pack-mark" aria-hidden="true">5+</div>
-          <p>Contacta conmigo para preparar un pack adaptado al número de temas y al estado del proyecto.</p>
-          <a href="/mixing/reservar/?service=project-pack">Consultar packs</a>
+        <article class="studio-price studio-price-pack reveal">
+          <p class="studio-price-tag">EP / Mixtape / Álbum</p>
+          <h3>Más de 5 canciones</h3>
+          <p class="studio-price-amount"><strong>5+</strong><span>pack a medida</span></p>
+          <p>Un presupuesto adaptado al número de temas y al estado del proyecto.</p>
+          <a class="studio-link" href="/mixing/reservar/?service=project-pack">Consultar packs</a>
         </article>
       </div>
     </section>
 
-    <section class="portfolio section" id="portfolio" aria-labelledby="portfolio-title">
-      <div class="section-label dark reveal"><span>04</span><span>Trabajos seleccionados</span></div>
-      <div class="portfolio-heading">
-        <h2 id="portfolio-title" class="display-title reveal">Escucha antes<br>de decidir.</h2>
-        <p class="reveal">Una selección de canciones y proyectos en los que he trabajado la mezcla, el mastering o ambos procesos.</p>
+    <section class="studio-works" id="portfolio" aria-labelledby="portfolio-title">
+      <video class="studio-works-video" muted playsinline loop preload="none" aria-hidden="true" poster="/assets/video/estudio-detalle.webp" data-ambient data-src="/assets/video/estudio-detalle.mp4" data-src-mobile="/assets/video/estudio-detalle-m.mp4"></video>
+      <div class="studio-works-copy reveal">
+        <h2 id="portfolio-title">Escucha antes<br>de decidir.</h2>
+        <p>Mezclas, masters y proyectos en los que he trabajado, en una playlist de YouTube.</p>
+        <a class="button button-light" href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer">Abrir playlist</a>
       </div>
-      <a class="playlist-card reveal" href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer" aria-label="Abrir playlist completa de trabajos en YouTube">
-        <div class="playlist-card-top"><span>Portfolio de audio</span><span>YouTube</span></div>
-        <div class="playlist-card-body">
-          <span class="play-symbol" aria-hidden="true">▶</span>
-          <div><h3>Abrir playlist completa</h3><p>Mezclas, masters y proyectos seleccionados. La reproducción se abre directamente en YouTube.</p></div>
-        </div>
-      </a>
     </section>
 
-    <section class="process section" id="proceso" aria-labelledby="process-title">
-      <div class="section-label reveal"><span>05</span><span>Proceso</span></div>
-      <h2 id="process-title" class="display-title reveal">Claro desde<br>el primer mensaje.</h2>
-      <ol class="process-list">
-        <li class="reveal"><span>01</span><div><h3>Escucho el tema</h3><p>Me mandas una demo y me cuentas qué buscas. Reviso el material y te digo con honestidad qué necesita.</p></div></li>
-        <li class="reveal"><span>02</span><div><h3>Preparamos la sesión</h3><p>Recibo las pistas organizadas, referencias y notas. Confirmamos alcance, entrega y presupuesto.</p></div></li>
-        <li class="reveal"><span>03</span><div><h3>Mezcla, feedback, entrega</h3><p>Trabajo la canción, incorporo el feedback acordado y entrego los archivos finales listos para publicar.</p></div></li>
+    <section class="studio-process" id="proceso" aria-labelledby="process-title">
+      <header class="studio-section-head reveal">
+        <h2 id="process-title">Claro desde<br>el primer mensaje.</h2>
+      </header>
+      <ol class="studio-steps">
+        <li class="reveal"><h3>Escucho</h3><p>Me mandas una demo y me cuentas qué buscas. Te digo con honestidad qué necesita.</p></li>
+        <li class="reveal"><h3>Preparamos</h3><p>Recibo las pistas, referencias y notas. Confirmamos alcance, entrega y presupuesto.</p></li>
+        <li class="reveal"><h3>Entrego</h3><p>Trabajo la canción, incorporo el feedback acordado y te paso los archivos finales.</p></li>
       </ol>
     </section>
 
-    <section class="mixing-faq section" id="faq" aria-labelledby="faq-title">
-      <div class="section-label dark reveal"><span>06</span><span>Preguntas frecuentes</span></div>
-      <div class="faq-heading">
-        <h2 id="faq-title" class="display-title reveal">Antes de<br>empezar.</h2>
-        <p class="reveal">Lo esencial para preparar el proyecto y entender cómo funciona la solicitud.</p>
-      </div>
-      <div class="faq-list">
-        <details class="reveal"><summary>¿Cómo preparo las pistas?<span aria-hidden="true">+</span></summary><p>Exporta todas las pistas desde el mismo punto de inicio, sin limitador en el master y con nombres claros. Si algo necesita otra preparación, te lo indicaré antes de comenzar.</p></details>
-        <details class="reveal"><summary>¿Cuántas revisiones incluye?<span aria-hidden="true">+</span></summary><p>Las revisiones se acuerdan antes de empezar según el estado y alcance del proyecto; no se aplica una cifra fija a todos los trabajos.</p></details>
-        <details class="reveal"><summary>¿Puedo trabajar a distancia?<span aria-hidden="true">+</span></summary><p>Sí. El servicio Mix + Master remoto está pensado para recibir las pistas y referencias mediante un enlace de descarga.</p></details>
-        <details class="reveal"><summary>¿La solicitud queda confirmada al enviarla?<span aria-hidden="true">+</span></summary><p>No. La solicitud queda pendiente hasta que Pedro revise el material y confirme la sesión por correo o teléfono.</p></details>
-        <details class="reveal"><summary>¿Cómo funcionan los proyectos de más de cinco temas?<span aria-hidden="true">+</span></summary><p>Se prepara un pack a medida según el número de canciones, el material disponible y el calendario del proyecto.</p></details>
+    <section class="studio-faq" id="faq" aria-labelledby="faq-title">
+      <header class="studio-section-head reveal">
+        <h2 id="faq-title">Antes de empezar.</h2>
+      </header>
+      <div class="studio-faq-list">
+        <details class="reveal"><summary>¿Cómo preparo las pistas?<span aria-hidden="true"></span></summary><p>Exporta todas las pistas desde el mismo punto de inicio, sin limitador en el master y con nombres claros. Si algo necesita otra preparación, te lo indicaré antes de comenzar.</p></details>
+        <details class="reveal"><summary>¿Cuántas revisiones incluye?<span aria-hidden="true"></span></summary><p>Las revisiones se acuerdan antes de empezar según el estado y alcance del proyecto; no se aplica una cifra fija a todos los trabajos.</p></details>
+        <details class="reveal"><summary>¿Puedo trabajar a distancia?<span aria-hidden="true"></span></summary><p>Sí. El servicio Mix + Master remoto está pensado para recibir las pistas y referencias mediante un enlace de descarga.</p></details>
+        <details class="reveal"><summary>¿La solicitud queda confirmada al enviarla?<span aria-hidden="true"></span></summary><p>No. La solicitud queda pendiente hasta que Pedro revise el material y confirme la sesión por correo o teléfono.</p></details>
+        <details class="reveal"><summary>¿Cómo funcionan los proyectos de más de cinco temas?<span aria-hidden="true"></span></summary><p>Se prepara un pack a medida según el número de canciones, el material disponible y el calendario del proyecto.</p></details>
       </div>
     </section>
 
-    <section class="studio-contact" id="contacto" aria-labelledby="contact-title">
-      <div class="contact-symbol" aria-hidden="true">:(</div>
-      <div class="contact-copy reveal">
-        <p class="kicker">¿Tienes un tema?</p>
-        <h2 id="contact-title">Vamos a<br>terminarlo.</h2>
-        <p>Envíame una demo, una referencia y cuéntame en qué punto está el proyecto. Para más de cinco canciones, pregúntame por los packs.</p>
-        <div class="button-row contact-actions">
+    <section class="studio-cta" id="contacto" aria-labelledby="contact-title">
+      <div class="studio-cta-copy reveal">
+        <h2 id="contact-title">¿Tienes un tema?<br><span>Vamos a terminarlo.</span></h2>
+        <p>Envíame una demo, una referencia y cuéntame en qué punto está el proyecto.</p>
+        <div class="film-actions">
           <a class="button button-red" href="/mixing/reservar/" data-booking-link>Reserva</a>
-          <a class="button button-outline" href="tel:+34685585342">Llamar · 685 585 342</a>
-          <a class="button button-outline" href="https://www.instagram.com/afrxpx/" target="_blank" rel="noreferrer">Escribir por Instagram</a>
+          <a class="button button-outline" href="tel:+34685585342">Llamar</a>
         </div>
       </div>
-      <div class="contact-links reveal">
-        <a class="phone-link" href="tel:+34685585342"><span>Reservas por teléfono</span><strong>685 585 342</strong></a>
-        <a href="mailto:itsafrxpx@gmail.com" data-mixing-email><span>Correo de audio</span><strong>ITSAFRXPX@GMAIL.COM</strong></a>
-        <a href="mailto:contacto@afropxmusic.com" data-artist-email data-artist-email-text="false"><span>Reservas web</span><strong>CONTACTO@AFROPXMUSIC.COM</strong></a>
-        <a href="https://www.instagram.com/afrxpx/" target="_blank" rel="noreferrer"><span>Instagram personal</span><strong>@afrxpx</strong></a>
-        <a href="https://www.instagram.com/afrxstudios/" target="_blank" rel="noreferrer"><span>Instagram del estudio</span><strong>@afrxstudios</strong></a>
-        <a href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer"><span>Portfolio</span><strong>YouTube</strong></a>
-      </div>
+      <ul class="studio-contact-list reveal">
+        <li><a href="tel:+34685585342"><span>Teléfono</span><strong>685 585 342</strong></a></li>
+        <li><a href="mailto:itsafrxpx@gmail.com" data-mixing-email><span>Correo de audio</span><strong>itsafrxpx@gmail.com</strong></a></li>
+        <li><a href="mailto:contacto@afropxmusic.com" data-artist-email data-artist-email-text="false"><span>Reservas web</span><strong>contacto@afropxmusic.com</strong></a></li>
+        <li><a href="https://www.instagram.com/afrxstudios/" target="_blank" rel="noreferrer"><span>Instagram del estudio</span><strong>@afrxstudios</strong></a></li>
+      </ul>
     </section>
   </main>
 
   <footer class="site-footer site-footer-studio">
-    <div class="footer-brand">PEDRO<span>/AUDIO</span></div>
+    <div class="footer-brand">AFRX<span>/STUDIOS</span></div>
     <div class="footer-links"><a href="/">AfroPX</a><a href="/mixing/reservar/">Reservar</a><a href="#servicios">Servicios</a><a href="#tarifas">Tarifas</a><a href="#portfolio">Trabajos</a><a href="/legal/privacidad/">Privacidad</a><a href="/legal/aviso-legal/">Aviso legal</a></div>
-    <div class="footer-meta"><span>© <span data-year></span> Pedro</span><a href="#top">Volver arriba</a></div>
+    <div class="footer-meta"><span>© <span data-year></span> AFRX Studios</span><a href="#top">Volver arriba</a></div>
   </footer>
 </body>
 </html>

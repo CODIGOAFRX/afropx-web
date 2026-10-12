@@ -118,6 +118,8 @@ Cloudflare D1
 - `assets/js/pages/`: módulos de cada experiencia.
 - `assets/dist/`: bundles generados por esbuild. No los edites a mano.
 - `assets/images/`: imágenes originales y variantes optimizadas.
+- `assets/video/`: clips del estudio de AFRX Studios para `/mixing/`, ya etalonados (el de la sala, estabilizado) y con grano ligero. El grano fuerte no va dentro del archivo (con esa intensidad, 9 s de vídeo pesan unos 50 MB): `studio.js` lo suma a cada fotograma en WebGL al pintarlo, con la intensidad medida en el fotograma aprobado (σ 22,6 en luminancia y 9,3 en color). El patrón depende del número de fotograma, así que con el vídeo parado el grano no se mueve. Sin WebGL se muestra el vídeo tal cual. Cada clip tiene versión de escritorio (1600×900), versión vertical para móvil (`-m`, 720×1280) y póster `.webp`. Están codificados en H.264 con GOP corto para poder controlarlos con el scroll; si se sustituye un clip, hay que mantener esos ajustes.
+- `assets/css/studio.css` y `assets/js/pages/studio.js`: película controlada por scroll de `/mixing/`. Sin JavaScript o con `prefers-reduced-motion`, cada capítulo se muestra como una sección estática con su póster.
 - `config/site.js`: fuente central de contenido público y valores iniciales.
 - `config/promo-plan.js`: volcado del calendario `ALGBLPCM` con el plan diario de promoción del álbum.
 
