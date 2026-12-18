@@ -174,6 +174,25 @@ export const SITE_CONFIG = {
           "Sesión de grabación, mezcla completa y master final preparado para distribución."
       },
       {
+        id: "recording-mix-master-web",
+        name: "Grabación + Mix + Master + Web de lanzamiento",
+        shortName: "Rec + Mix + Master + Web",
+        priceCents: 20000,
+        currency: "EUR",
+        priceSuffix: "/ canción",
+        bookable: true,
+        durationMinutes: 60,
+        durationLabel: "Duración de la cita: a confirmar",
+        provisionalDuration: true,
+        includes: [
+          "Sesión de grabación en el estudio",
+          "Mezcla completa y master final",
+          "Página web de lanzamiento (+80 €)"
+        ],
+        description:
+          "Servicio completo de grabación, mezcla y master más una página web de lanzamiento a medida para tu tema (120 € + 80 €)."
+      },
+      {
         id: "remote-mix-master",
         name: "Mix + Master",
         shortName: "Mix + Master (remoto)",

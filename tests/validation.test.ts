@@ -57,6 +57,10 @@ describe("booking validation and prices", () => {
       priceCents: 12000,
       priceLabel: "120 € / canción"
     });
+    expect(serviceSnapshot("recording-mix-master-web")).toMatchObject({
+      priceCents: 20000,
+      priceLabel: "200 € / canción"
+    });
     expect(serviceSnapshot("remote-mix-master")).toMatchObject({
       priceCents: 8000,
       priceLabel: "80 € / canción"

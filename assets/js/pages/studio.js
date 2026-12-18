@@ -1,8 +1,6 @@
-// Película del estudio: el scroll controla el tiempo de cada clip.
-// Técnica: vídeo cargado como blob (seeks fiables sin depender de byte ranges),
-// currentTime suavizado en un bucle rAF y fundido con zoom entre clips.
+// Landing de AFRX Studios: recorrido por el estudio con el scroll, modelo en 3D y vídeo real.
 //
-// Grano: el ruido de película no se puede comprimir (con el grano aprobado, 9 s de vídeo
+// Grano del vídeo real de «Trabajos»: el ruido de película no se puede comprimir (con el grano aprobado, 9 s de vídeo
 // pesan ~50 MB), así que se suma a cada fotograma al pintarlo, igual que hace AV1 con su
 // "film grain synthesis". El patrón depende del número de fotograma: si el vídeo se para,
 // el grano se queda quieto, y cada fotograma tiene siempre el mismo grano.
@@ -21,14 +19,6 @@ function smoothstep(edge0, edge1, value) {
 
 function sourceFor(video) {
   return (usePortrait && video.dataset.srcMobile) || video.dataset.src;
-}
-
-function primeVideo(video) {
-  // iOS no pinta un vídeo que solo ha recibido seeks: un play/pause silencioso lo despierta.
-  const attempt = video.play();
-  if (attempt && typeof attempt.then === "function") {
-    attempt.then(() => video.pause()).catch(() => {});
-  }
 }
 
 /* ---------- Grano por fotograma (WebGL) ---------- */
@@ -173,161 +163,96 @@ function attachGrain(host, className) {
 
 /* ---------- Película ---------- */
 
+// El scroll mueve un único reloj en fotogramas (0-720) y la cámara del modelo 3D lo sigue.
+// Mientras el modelo carga, o si no puede mostrarse, se ve la imagen fija de cada capítulo.
 function initFilm(film) {
-  const layers = [...film.querySelectorAll("[data-film-layer]")].map((layer) => ({
-    layer,
-    video: layer.querySelector("video"),
-    poster: layer.querySelector("img"),
-    grain: null,
-    posterDrawn: false,
-    state: "idle",
-    duration: 0,
-    current: 0
-  }));
-  const chapters = [...film.querySelectorAll("[data-film-chapter]")].map((element) => ({
-    element,
-    frame: element.querySelector(".film-frame"),
-    copies: [...element.querySelectorAll("[data-film-copy]")].map((copy) => ({
-      copy,
-      envelope: copy.dataset.filmCopy.split(/\s+/u).map(Number)
-    })),
-    top: 0,
-    height: 0,
-    videoSpan: 1,
-    copySpan: 1
-  }));
-  const progressBar = film.querySelector("[data-film-progress]");
-  if (!layers.length || layers.length !== chapters.length) return;
+  const layers = [...film.querySelectorAll("[data-film-layer]")];
+  const chapters = [...film.querySelectorAll("[data-film-chapter]")].map((element) => {
+    const [from, to] = element.dataset.filmChapter.split(" ").map(Number);
+    return {
+      element,
+      from,
+      to,
+      frame: element.querySelector(".film-frame"),
+      copies: [...element.querySelectorAll("[data-film-copy]")].map((copy) => ({
+        copy,
+        envelope: copy.dataset.filmCopy.split(/\s+/u).map(Number)
+      })),
+      top: 0,
+      span: 1
+    };
+  });
+  const stage = film.querySelector("[data-estudio]");
+  const shade = film.querySelector(".film-shade");
+  if (!layers.length || layers.length !== chapters.length) return null;
 
   film.classList.add("is-live");
-  layers.forEach((entry) => { entry.grain = attachGrain(entry.layer, "film-canvas"); });
-  if (layers.every((entry) => entry.grain)) film.classList.add("has-grain");
-  else layers.forEach((entry) => { entry.grain?.canvas.remove(); entry.grain = null; });
-
+  const last = chapters.length - 1;
+  const end = chapters[last].to;
   let viewport = window.innerHeight;
   let lastWidth = window.innerWidth;
-  let filmTop = 0;
-  let filmSpan = 1;
-  let fade = 1;
+  let clock = -1;
+  let lastTime = 0;
   let running = false;
   let visible = true;
-  const seekThreshold = isTouch ? 0.02 : 0.008;
+  let arrived = false;
+  let model = null;
 
   const measure = () => {
     viewport = window.innerHeight;
     const scrollY = window.scrollY;
-    filmTop = film.getBoundingClientRect().top + scrollY;
-    filmSpan = Math.max(1, film.offsetHeight - viewport);
-    fade = viewport * 0.2;
     chapters.forEach((chapter, index) => {
       chapter.top = chapter.element.getBoundingClientRect().top + scrollY;
-      chapter.height = chapter.element.offsetHeight;
-      chapter.copySpan = Math.max(1, chapter.height - viewport);
-      chapter.videoSpan = index === chapters.length - 1 ? chapter.copySpan : chapter.height;
+      // El último tramo se recorre en una pantalla; el resto de su altura es para explorar.
+      chapter.span = index === last ? viewport : chapter.element.offsetHeight;
     });
-  };
-
-  const drawVideo = (entry) => {
-    const { video, grain } = entry;
-    if (!grain) {
-      entry.layer.classList.add("is-ready");
-      return;
-    }
-    if (grain.renderer.draw(video, video.videoWidth, video.videoHeight, frameNumber(video.currentTime))) {
-      entry.layer.classList.add("is-ready");
-    }
-  };
-
-  // Mientras llega el vídeo, el póster ya se muestra con el mismo grano.
-  const drawPoster = (entry) => {
-    const { poster, grain } = entry;
-    if (entry.posterDrawn || !grain || entry.state === "ready" || !poster?.complete || !poster.naturalWidth) return;
-    entry.posterDrawn = grain.renderer.draw(poster, poster.naturalWidth, poster.naturalHeight, 0);
-    if (entry.posterDrawn) entry.layer.classList.add("has-frame");
-  };
-
-  const load = (entry) => {
-    if (entry.state !== "idle" || !entry.video) return;
-    entry.state = "loading";
-    fetch(sourceFor(entry.video))
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.blob();
-      })
-      .then((blob) => {
-        const { video } = entry;
-        video.addEventListener("loadedmetadata", () => {
-          entry.duration = Number.isFinite(video.duration) ? video.duration : 0;
-          entry.state = "ready";
-          primeVideo(video);
-          video.currentTime = Math.min(entry.current, Math.max(0, entry.duration - 0.05));
-        }, { once: true });
-        // Cada seek terminado pinta su fotograma: el grano solo cambia si cambia la imagen.
-        video.addEventListener("seeked", () => {
-          drawVideo(entry);
-          entry.layer.classList.add("has-frame");
-        });
-        video.src = URL.createObjectURL(blob);
-        video.load();
-      })
-      .catch(() => {
-        // Sin vídeo queda el póster: la página sigue siendo legible.
-        entry.state = "failed";
-      });
   };
 
   const render = () => {
     const scrollY = window.scrollY;
-    const last = chapters.length - 1;
-    // Al terminar la película el escenario se va con el scroll; el texto fijo lo acompaña.
-    const exit = Math.max(0, scrollY - (filmTop + filmSpan));
+    const current = chapters.findLastIndex?.((chapter) => scrollY >= chapter.top) ?? chapters.reduce((found, chapter, index) => (scrollY >= chapter.top ? index : found), 0);
+    const chapter = chapters[Math.max(0, current)];
+    const target = chapter.from + clamp((scrollY - chapter.top) / chapter.span) * (chapter.to - chapter.from);
+    if (clock < 0) clock = target;
+    // Suavizado por tiempo, no por fotograma: igual a 60 que a 120 Hz.
+    const now = performance.now();
+    clock += (target - clock) * (1 - Math.exp(-Math.min(0.25, (now - lastTime) / 1000) * 10));
+    lastTime = now;
+    if (Math.abs(target - clock) < 0.05) clock = target;
 
-    chapters.forEach((chapter, index) => {
-      const entry = layers[index];
-      const next = chapters[index + 1];
+    chapters.forEach((item, index) => {
+      const shown = clock >= item.from && (clock < item.to || index === last);
+      layers[index].style.visibility = shown ? "visible" : "hidden";
 
-      if (scrollY > chapter.top - viewport * 1.6) load(entry);
-
-      const fadeIn = index === 0 ? 1 : smoothstep(chapter.top - fade, chapter.top + fade, scrollY);
-      const nextIn = next ? smoothstep(next.top - fade, next.top + fade, scrollY) : 0;
-      // La capa entrante se pinta encima; la saliente se oculta cuando la nueva ya cubre.
-      const opacity = nextIn >= 1 ? 0 : fadeIn;
-      const scale = index === 0 ? 1 + nextIn * 0.05 : 1.08 - fadeIn * 0.08 + nextIn * 0.05;
-      entry.layer.style.opacity = opacity.toFixed(3);
-      entry.layer.style.visibility = opacity > 0 ? "visible" : "hidden";
-      entry.layer.style.transform = `scale(${scale.toFixed(4)})`;
-
-      if (opacity > 0) drawPoster(entry);
-
-      if (entry.state === "ready" && opacity > 0) {
-        const progress = clamp((scrollY - chapter.top) / chapter.videoSpan);
-        const target = progress * Math.max(0, entry.duration - 0.05);
-        entry.current += (target - entry.current) * 0.2;
-        if (Math.abs(target - entry.current) < 0.002) entry.current = target;
-        const { video } = entry;
-        if (!video.seeking && Math.abs(video.currentTime - entry.current) > seekThreshold) {
-          video.currentTime = entry.current;
-        }
-      }
-
-      // El texto sigue el mismo reloj que el vídeo del capítulo.
-      const copyProgress = clamp((scrollY - chapter.top) / chapter.videoSpan, -1, 2);
+      const progress = (scrollY - item.top) / item.span;
       let frameVisible = false;
-      chapter.copies.forEach(({ copy, envelope }) => {
+      item.copies.forEach(({ copy, envelope }) => {
         const [inStart, inEnd, outStart, outEnd] = envelope;
-        const shown = smoothstep(inStart, inEnd, copyProgress);
-        const gone = smoothstep(outStart, outEnd, copyProgress);
-        const value = index === last && outStart > 1 ? shown : shown * (1 - gone);
+        const entered = smoothstep(inStart, inEnd, progress);
+        const gone = smoothstep(outStart, outEnd, progress);
+        const value = entered * (1 - gone);
         copy.style.opacity = value.toFixed(3);
-        copy.style.transform = `translate3d(0, ${((1 - shown) * 32 - gone * 32 - exit).toFixed(1)}px, 0)`;
+        copy.style.transform = `translate3d(0, ${((1 - entered) * 28 - gone * 28).toFixed(1)}px, 0)`;
         copy.classList.toggle("is-active", value > 0.5);
+        copy.inert = value < 0.05;
         if (value > 0.001) frameVisible = true;
       });
-      chapter.frame.style.visibility = frameVisible && exit < viewport ? "visible" : "hidden";
+      if (item.frame) item.frame.style.visibility = frameVisible ? "visible" : "hidden";
     });
 
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${clamp((scrollY - filmTop) / filmSpan).toFixed(4)})`;
+    // El velo que da contraste al texto se retira antes del relevo: el modelo no lo lleva.
+    if (shade) shade.style.opacity = (1 - smoothstep(chapters[last].from, end - 20, clock)).toFixed(3);
+
+    // La vista 3D toma el relevo cuando la cámara del vídeo se para en el último fotograma.
+    const reached = clock >= end - 0.6;
+    if (model) {
+      if (reached) model.liberar();
+      else model.seguir(clock);
+    }
+    if (reached !== arrived) {
+      arrived = reached;
+      stage?.classList.toggle("is-arrived", arrived);
+      stage?.dispatchEvent(new CustomEvent("estudio:llegada", { detail: arrived }));
     }
   };
 
@@ -336,7 +261,6 @@ function initFilm(film) {
     if (visible) window.requestAnimationFrame(tick);
     else running = false;
   };
-
   const start = () => {
     if (running) return;
     running = true;
@@ -345,12 +269,11 @@ function initFilm(film) {
 
   measure();
   render();
-  load(layers[0]);
-  layers.forEach((entry) => entry.poster?.addEventListener("load", () => render(), { once: true }));
 
   new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
     if (visible) start();
+    else render(); // Al salir de golpe (un ancla, recargar abajo) no puede quedar texto fijo en pantalla.
   }).observe(film);
 
   window.addEventListener("resize", () => {
@@ -362,20 +285,157 @@ function initFilm(film) {
   });
   window.addEventListener("load", () => { measure(); render(); });
 
-  const wake = () => layers.forEach((entry) => entry.state === "ready" && primeVideo(entry.video));
-  window.addEventListener("touchstart", wake, { once: true, passive: true });
-  window.addEventListener("pointerdown", wake, { once: true, passive: true });
-
-  // Los anclajes a un capítulo aterrizan cuando su texto ya es visible.
+  // Los anclajes a un capítulo aterrizan cuando su contenido ya se ve.
+  const land = (hash, behavior) => {
+    const index = chapters.findIndex(({ element }) => element.id && `#${element.id}` === hash);
+    if (index < 0) return false;
+    const chapter = chapters[index];
+    window.scrollTo({ top: chapter.top + chapter.span * (index === last ? 1.02 : 0.45), behavior });
+    return true;
+  };
   document.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link) return;
-    const chapter = chapters.find(({ element }) => element.id && `#${element.id}` === link.getAttribute("href"));
-    if (!chapter) return;
+    const hash = link?.getAttribute("href");
+    if (!hash || !land(hash, "smooth")) return;
     event.preventDefault();
-    window.scrollTo({ top: chapter.top + chapter.copySpan * 0.4, behavior: "smooth" });
-    history.replaceState(null, "", link.getAttribute("href"));
+    history.replaceState(null, "", hash);
   });
+  if (window.location.hash) window.addEventListener("load", () => land(window.location.hash, "instant"), { once: true });
+  return {
+    isArrived: () => arrived,
+    clock: () => Math.max(0, clock),
+    onVisible: (notify) => new IntersectionObserver(([entry]) => notify(entry.isIntersecting)).observe(film),
+    setModel: (value) => { model = value; },
+    stage: film.querySelector(".film-stage")
+  };
+}
+
+/* ---------- Estudio en 3D ---------- */
+
+// Qué se cuenta de cada punto, dónde va su marca (metros, ejes de Blender) y su nombre.
+const PUNTOS = {
+  sala: { texto: "Arrastra para mirar alrededor o elige un punto para acercarte." },
+  pantallas: { nombre: "Pantallas", en: [0, 0.09, 1.08], texto: "A la izquierda, la sesión. A la derecha, el mezclador con todas las pistas." },
+  monitores: { nombre: "Monitores", en: [-0.61, 0.0, 1.17], texto: "Un par de monitores de campo cercano, uno a cada lado de las pantallas." },
+  micro: { nombre: "Micrófono", en: [0.2, -0.3, 1.46], texto: "Aquí se graban las voces, con filtro y brazo articulado." },
+  ssl: { nombre: "SSL 2+", en: [0.66, -0.09, 0.84], texto: "La interfaz de audio: por aquí entra la voz y sale la escucha." },
+  auriculares: { nombre: "Auriculares", en: [0.43, -0.31, 0.84], texto: "Para escuchar la base mientras grabas sin que se cuele en la toma." },
+  sofa: { nombre: "Sofá", en: [-0.1, -2, 0.6], texto: "Dos plazas para sentarse a escuchar el tema entero." }
+};
+
+function initEstudio(host, film) {
+  const vista = host.querySelector("[data-estudio-vista]");
+  const marcas = host.querySelector("[data-estudio-puntos]");
+  const texto = host.querySelector("[data-estudio-texto]");
+  const mandos = host.querySelector("[data-estudio-mandos]");
+  const botones = [...mandos.querySelectorAll("[data-ir]")];
+  // Con el recorrido en marcha, el mismo lienzo acompaña toda la película y no solo la sala.
+  if (film) film.stage.insertBefore(vista, film.stage.querySelector(".film-shade"));
+  let estudio = null;
+  let estado = "espera";
+  let cerca = false;
+
+  const puntos = Object.entries(PUNTOS).filter(([, { en }]) => en).map(([id, { nombre, en }]) => {
+    const marca = document.createElement("button");
+    marca.type = "button";
+    marca.tabIndex = -1;
+    marca.className = "estudio-punto";
+    marca.innerHTML = "<i></i><span></span>";
+    marca.lastElementChild.textContent = nombre;
+    marca.addEventListener("click", () => ir(id));
+    marcas.append(marca);
+    return { marca, en, id };
+  });
+
+  const colocarMarcas = ({ vista: actual, volando, proyectar }) => {
+    const enSala = actual === "sala" && !volando;
+    marcas.classList.toggle("is-on", enSala);
+    if (!enSala) return;
+    const { clientWidth: w, clientHeight: h } = vista;
+    puntos.forEach(({ marca, en }) => {
+      const p = proyectar(en);
+      const dentro = p.delante && p.x > 0.03 && p.x < 0.97 && p.y > 0.1 && p.y < 0.92;
+      marca.hidden = !dentro;
+      if (dentro) marca.style.transform = `translate(${(p.x * w).toFixed(1)}px, ${(p.y * h).toFixed(1)}px)`;
+    });
+  };
+
+  function ir(id) {
+    if (!estudio) return;
+    estudio.ir(id);
+    botones.forEach((boton) => boton.setAttribute("aria-pressed", String(boton.dataset.ir === id)));
+    texto.textContent = PUNTOS[id].texto;
+  }
+
+  const actualizar = () => {
+    const lista = estado === "lista";
+    vista.classList.toggle("is-on", lista);
+    vista.classList.toggle("is-libre", lista && (!film || film.isArrived()));
+    host.classList.toggle("is-on", lista && cerca && (!film || film.isArrived()));
+    estudio?.activar(lista && cerca);
+  };
+
+  const cargar = async () => {
+    if (estado !== "espera") return;
+    estado = "cargando";
+    texto.textContent = "Cargando el estudio en 3D…";
+    try {
+      const { crearEstudio } = await import(host.dataset.modulo);
+      estudio = await crearEstudio(vista, { modelo: host.dataset.modelo, movimientoReducido: reduceMotion, alMover: colocarMarcas });
+      if (film && !film.isArrived()) estudio.seguir(film.clock());
+      else estudio.liberar();
+      film?.setModel(estudio);
+      estado = "lista";
+      mandos.hidden = false;
+      texto.textContent = PUNTOS.sala.texto;
+    } catch (error) {
+      estado = "fallo";
+      texto.textContent = "Tu navegador no puede mostrar el modelo en 3D, pero esta es la sala.";
+      console.warn("Estudio 3D:", error);
+    }
+    actualizar();
+  };
+
+  botones.forEach((boton) => boton.addEventListener("click", () => ir(boton.dataset.ir)));
+  mandos.addEventListener("click", (event) => {
+    const orden = event.target.closest("[data-camara]")?.dataset.camara;
+    if (orden === "izquierda") estudio.girar(-0.22, 0);
+    else if (orden === "derecha") estudio.girar(0.22, 0);
+    else if (orden === "cerca") estudio.acercar(0.85);
+    else if (orden === "lejos") estudio.acercar(1.18);
+  });
+  host.addEventListener("estudio:llegada", ({ detail }) => {
+    // Al volver hacia arriba, el scroll recupera la cámara y el panel vuelve a la sala.
+    if (!detail) {
+      botones.forEach((boton) => boton.setAttribute("aria-pressed", String(boton.dataset.ir === "sala")));
+      if (estado === "lista") texto.textContent = PUNTOS.sala.texto;
+    }
+    actualizar();
+  });
+  vista.addEventListener("estudio:perdido", () => {
+    estudio?.destruir();
+    estudio = null;
+    film?.setModel(null);
+    estado = "fallo";
+    mandos.hidden = true;
+    actualizar();
+  });
+
+  if (film) {
+    // La portada se ve al instante con su póster; el modelo llega justo después de la carga.
+    film.onVisible((valor) => { cerca = valor; actualizar(); });
+    const ahorro = navigator.connection?.saveData;
+    if (ahorro) {
+      new IntersectionObserver(([entrada]) => { if (entrada.isIntersecting) cargar(); }).observe(host);
+    } else if (document.readyState === "complete") cargar();
+    else window.addEventListener("load", cargar, { once: true });
+    return;
+  }
+  new IntersectionObserver(([entrada]) => { if (entrada.isIntersecting) cargar(); }, { rootMargin: "100% 0px" }).observe(host);
+  new IntersectionObserver(([entrada]) => {
+    cerca = entrada.isIntersecting;
+    actualizar();
+  }).observe(host);
 }
 
 /* ---------- Vídeo en bucle de Trabajos ---------- */
@@ -463,7 +523,33 @@ function initWordReveal(element) {
   update();
 }
 
+/* ---------- Reproductor de la playlist de YouTube ---------- */
+
+function initPlaylistPlayer(container) {
+  const listId = container.dataset.ytList?.trim();
+  const trigger = container.querySelector("[data-yt-trigger]");
+  if (!listId || !trigger) return;
+
+  trigger.addEventListener("click", () => {
+    const iframe = document.createElement("iframe");
+    iframe.className = "studio-player-frame";
+    iframe.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0`;
+    iframe.title = "Playlist de trabajos de AFRX Studios en YouTube";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+    container.replaceChildren(iframe);
+    container.classList.add("is-loaded");
+
+    const ambient = container.closest(".studio-works")?.querySelector("[data-ambient]");
+    if (ambient && !ambient.paused) ambient.pause();
+  });
+}
+
 const film = document.querySelector("[data-film]");
-if (film && !reduceMotion && "IntersectionObserver" in window && "fetch" in window) initFilm(film);
+const reloj = film && !reduceMotion && "IntersectionObserver" in window && "fetch" in window ? initFilm(film) : null;
+const sala = document.querySelector("[data-estudio]");
+if (sala && "IntersectionObserver" in window) initEstudio(sala, reloj);
 document.querySelectorAll("[data-ambient]").forEach(initAmbient);
 document.querySelectorAll("[data-word-reveal]").forEach(initWordReveal);
+document.querySelectorAll("[data-yt-player]").forEach(initPlaylistPlayer);

@@ -18,8 +18,10 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
     "jose": "6.2.4",
-    "qrcode": "1.5.4"
+    "qrcode": "1.5.4",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20260726.1",

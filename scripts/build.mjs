@@ -21,7 +21,8 @@ const entryPoints = {
   cards: "assets/js/pages/cards.js",
   admin: "assets/js/pages/admin.js",
   "admin-login": "assets/js/pages/admin-login.js",
-  studio: "assets/js/pages/studio.js"
+  studio: "assets/js/pages/studio.js",
+  "studio-3d": "assets/js/pages/studio-3d.js"
 };
 
 const versionedAssets = [
@@ -29,6 +30,7 @@ const versionedAssets = [
   "assets/css/advanced.css",
   "assets/css/studio.css",
   "script.js",
+  "assets/3d/estudio.json",
   ...Object.keys(entryPoints).map((name) => `assets/dist/${name}.js`)
 ];
 
@@ -98,8 +100,10 @@ const publishEntries = [
   "herramientas",
   "legal",
   "admin",
+  "assets/3d",
   "assets/css",
   "assets/dist",
+  "assets/fonts",
   "assets/icons",
   "assets/images",
   "assets/video"

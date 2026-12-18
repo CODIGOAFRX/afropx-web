@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AFRX Studios · Mixing & Mastering</title>
   <meta name="description" content="AFRX Studios: grabación, mezcla y mastering por Pedro, ingeniero de audio titulado con experiencia desde 2018.">
-  <meta name="theme-color" content="#050505">
+  <meta name="theme-color" content="#0c0b14">
   <link rel="canonical" href="https://afropxmusic.com/mixing/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://afropxmusic.com/mixing/">
@@ -14,15 +14,18 @@
   <meta property="og:image" content="https://afropxmusic.com/assets/images/og-estudio.jpg">
   <meta property="og:image:alt" content="AFRX Studios: dos pantallas, monitores de estudio y luz ambiente">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="/assets/video/estudio-sala.webp" media="(min-aspect-ratio: 4/5)">
-  <link rel="preload" as="image" href="/assets/video/estudio-sala-m.webp" media="(max-aspect-ratio: 4/5)">
-  <link rel="stylesheet" href="/styles.css?v=e5b3cf1411">
-  <link rel="stylesheet" href="/assets/css/advanced.css?v=f9a45aab7f">
-  <link rel="stylesheet" href="/assets/css/studio.css?v=b4c7f60796">
+  <link rel="icon" href="/assets/icons/favicon-afrx-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/icons/favicon-afrx.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon-afrx.png">
+  <link rel="preload" as="image" href="/assets/images/estudio/1-mesa.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/images/estudio/1-mesa-m.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/archivo.woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=9e4f5687e5">
+  <link rel="stylesheet" href="/assets/css/advanced.css?v=27350f4c31">
+  <link rel="stylesheet" href="/assets/css/studio.css?v=6f0b79547c">
   <script src="/script.js?v=68d8513367" defer></script>
-  <script type="module" src="/assets/dist/site.js?v=d2f6c0ad84"></script>
-  <script type="module" src="/assets/dist/studio.js?v=7db44d0e88"></script>
+  <script type="module" src="/assets/dist/site.js?v=d62eb77a46"></script>
+  <script type="module" src="/assets/dist/studio.js?v=954e4f2185"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -33,6 +36,7 @@
         "alternateName": "Pedro / Mixing & Mastering",
         "sameAs": ["https://www.instagram.com/afrxstudios/"],
         "url": "https://afropxmusic.com/mixing/",
+        "logo": "https://afropxmusic.com/assets/images/brand/avatar-azul.webp",
         "image": "https://afropxmusic.com/assets/images/og-estudio.jpg",
         "email": "contacto@afropxmusic.com",
         "telephone": "+34685585342",
@@ -46,6 +50,13 @@
             "@type": "Offer",
             "name": "Grabación + Mix + Master",
             "price": "120",
+            "priceCurrency": "EUR",
+            "unitText": "canción"
+          },
+          {
+            "@type": "Offer",
+            "name": "Grabación + Mix + Master + Página web de lanzamiento",
+            "price": "200",
             "priceCurrency": "EUR",
             "unitText": "canción"
           },
@@ -85,17 +96,17 @@
 </head>
 <body class="mixing-page studio-film-page">
   <a class="skip-link" href="#main">Saltar al contenido</a>
-  <div class="site-loader" aria-hidden="true"><span>AFRX</span><span class="loader-x">/ STUDIOS</span></div>
 
   <header class="site-header site-header-dark" data-header>
-    <a class="brand" href="/" aria-label="Volver a AfroPX">
-      <span>AFR</span><span class="brand-mark">X</span><small>/ STUDIOS</small>
+    <a class="brand studio-brand" href="/" aria-label="AFRX Studios · Volver a AfroPX">
+      <img class="studio-brand-wordmark" src="/assets/images/brand/logotipo-claro.webp" alt="AFRX Studios" width="120" height="62">
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="sr-only">Abrir menú</span><span></span><span></span>
     </button>
     <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
       <a href="#servicios">Servicios</a>
+      <a href="#estudio">Estudio 3D</a>
       <a href="#tarifas">Tarifas</a>
       <a href="#portfolio">Trabajos</a>
       <a href="#proceso">Proceso</a>
@@ -106,49 +117,53 @@
 
   <main id="main">
     <!--
-      Película del estudio. Sin JavaScript o con movimiento reducido, cada capítulo
-      se muestra como una sección normal con su póster. Con JavaScript, el escenario
-      queda fijo y el scroll controla el tiempo de cada vídeo.
+      Recorrido por el estudio: el scroll mueve la cámara dentro del modelo 3D (studio-3d.js)
+      siguiendo una trayectoria animada en Blender (AFROPX-3D/Web). Estas imágenes se ven
+      mientras carga el modelo y en los navegadores que no pueden mostrarlo. Sin JavaScript o
+      con movimiento reducido, cada capítulo es una sección con la suya.
     -->
     <section class="film" id="top" data-film aria-label="El estudio">
       <div class="film-stage" aria-hidden="true">
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-sala-m.webp">
-            <img src="/assets/video/estudio-sala.webp" alt="" width="1600" height="900" fetchpriority="high">
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/1-mesa-m.webp">
+            <img src="/assets/images/estudio/1-mesa.webp" alt="" width="1920" height="1080" fetchpriority="high">
           </picture>
-          <video muted playsinline preload="none" data-src="/assets/video/estudio-sala.mp4" data-src-mobile="/assets/video/estudio-sala-m.mp4"></video>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-mezcla-m.webp">
-            <img src="/assets/video/estudio-mezcla.webp" alt="" width="1600" height="900" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/2-mezcla-m.webp">
+            <img src="/assets/images/estudio/2-mezcla.webp" alt="" width="1920" height="1080" loading="lazy">
           </picture>
-          <video muted playsinline preload="none" data-src="/assets/video/estudio-mezcla.mp4" data-src-mobile="/assets/video/estudio-mezcla-m.mp4"></video>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-escucha-m.webp">
-            <img src="/assets/video/estudio-escucha.webp" alt="" width="1600" height="900" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/3-master-m.webp">
+            <img src="/assets/images/estudio/3-master.webp" alt="" width="1920" height="1080" loading="lazy">
           </picture>
-          <video muted playsinline preload="none" data-src="/assets/video/estudio-escucha.mp4" data-src-mobile="/assets/video/estudio-escucha-m.mp4"></video>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/video/estudio-grabacion-m.webp">
-            <img src="/assets/video/estudio-grabacion.webp" alt="" width="1600" height="900" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/4-grabacion-m.webp">
+            <img src="/assets/images/estudio/4-grabacion.webp" alt="" width="1920" height="1080" loading="lazy">
           </picture>
-          <video muted playsinline preload="none" data-src="/assets/video/estudio-grabacion.mp4" data-src-mobile="/assets/video/estudio-grabacion-m.mp4"></video>
+        </div>
+        <div class="film-layer" data-film-layer>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/5-sala-m.webp">
+            <img src="/assets/images/estudio/5-sala.webp" alt="" width="1920" height="1080" loading="lazy">
+          </picture>
         </div>
         <div class="film-shade"></div>
-        <div class="film-progress"><i data-film-progress></i></div>
       </div>
 
       <div class="film-chapters">
-        <article class="film-chapter film-chapter-hero" data-film-chapter style="--poster: url('/assets/video/estudio-sala.webp'); --poster-m: url('/assets/video/estudio-sala-m.webp')">
+        <article class="film-chapter film-chapter-hero" data-film-chapter="0 185" style="--poster: url('/assets/images/estudio/1-mesa.webp'); --poster-m: url('/assets/images/estudio/1-mesa-m.webp')">
           <div class="film-frame">
-            <div class="film-copy film-copy-hero" data-film-copy="0 0 .12 .26">
-              <p class="eyebrow">AFRX Studios · Pedro, ingeniero de audio</p>
+            <div class="film-copy film-copy-hero" data-film-copy="0 0 .2 .36">
+              <div class="film-brand">
+                <img src="/assets/images/brand/avatar-azul.webp" alt="" width="48" height="48">
+              </div>
               <h1 class="film-title">Mixing<br><span>&amp;</span> Mastering</h1>
               <p class="film-lede">Grabación, mezcla y master para música urbana. Desde 2018, aquí o a distancia.</p>
               <div class="film-actions">
@@ -156,16 +171,15 @@
                 <a class="button button-outline" href="#tarifas">Tarifas</a>
               </div>
             </div>
-            <div class="film-copy film-copy-statement" data-film-copy=".42 .54 .84 .96">
+            <div class="film-copy film-copy-statement" data-film-copy=".44 .56 .84 .96">
               <p>Aquí es donde<br>tu tema se termina.</p>
             </div>
           </div>
         </article>
 
-        <article class="film-chapter" id="servicios" data-film-chapter aria-labelledby="ch-mix" style="--poster: url('/assets/video/estudio-mezcla.webp'); --poster-m: url('/assets/video/estudio-mezcla-m.webp')">
+        <article class="film-chapter" id="servicios" data-film-chapter="185 305" aria-labelledby="ch-mix" style="--poster: url('/assets/images/estudio/2-mezcla.webp'); --poster-m: url('/assets/images/estudio/2-mezcla-m.webp')">
           <div class="film-frame">
-            <div class="film-copy film-copy-service" data-film-copy=".1 .24 .76 .9">
-              <span class="film-index" aria-hidden="true">01</span>
+            <div class="film-copy film-copy-service" data-film-copy=".08 .2 .74 .88">
               <h2 id="ch-mix">Mix</h2>
               <p>Balance, edición fina, voces con presencia, bajos que sostienen y transitorios con impacto. Una mezcla que traduce dentro y fuera del estudio.</p>
               <ul><li>Mezcla estéreo</li><li>Revisiones acordadas</li><li>Entrega WAV de alta resolución</li></ul>
@@ -173,10 +187,9 @@
           </div>
         </article>
 
-        <article class="film-chapter" data-film-chapter aria-labelledby="ch-master" style="--poster: url('/assets/video/estudio-escucha.webp'); --poster-m: url('/assets/video/estudio-escucha-m.webp')">
+        <article class="film-chapter" data-film-chapter="305 467" aria-labelledby="ch-master" style="--poster: url('/assets/images/estudio/3-master.webp'); --poster-m: url('/assets/images/estudio/3-master-m.webp')">
           <div class="film-frame">
-            <div class="film-copy film-copy-service film-copy-right" data-film-copy=".1 .24 .76 .9">
-              <span class="film-index" aria-hidden="true">02</span>
+            <div class="film-copy film-copy-service" data-film-copy=".16 .28 .76 .88">
               <h2 id="ch-master">Master</h2>
               <p>El último control antes de publicar: tono, dinámica, nivel e imagen estéreo. Competitivo en plataformas sin aplastar la emoción.</p>
               <ul><li>Master para streaming</li><li>Versión instrumental si se solicita</li><li>Entrega WAV + referencia</li></ul>
@@ -184,13 +197,42 @@
           </div>
         </article>
 
-        <article class="film-chapter film-chapter-last" data-film-chapter aria-labelledby="ch-rec" style="--poster: url('/assets/video/estudio-grabacion.webp'); --poster-m: url('/assets/video/estudio-grabacion-m.webp')">
+        <article class="film-chapter" data-film-chapter="467 655" aria-labelledby="ch-rec" style="--poster: url('/assets/images/estudio/4-grabacion.webp'); --poster-m: url('/assets/images/estudio/4-grabacion-m.webp')">
           <div class="film-frame">
-            <div class="film-copy film-copy-service" data-film-copy=".1 .3 2 2">
-              <span class="film-index" aria-hidden="true">03</span>
+            <div class="film-copy film-copy-service" data-film-copy=".14 .26 .86 .96">
               <h2 id="ch-rec">Grabación</h2>
               <p>Grabas las voces en el estudio y el tema sale mezclado y masterizado. Una sola dirección sonora de principio a fin.</p>
               <ul><li>Sesión en el estudio</li><li>Mix y master coordinados</li><li>Listo para distribución</li></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-chapter film-chapter-sala" id="estudio" data-film-chapter="655 720" aria-labelledby="ch-sala" style="--poster: url('/assets/images/estudio/5-sala.webp'); --poster-m: url('/assets/images/estudio/5-sala-m.webp')">
+          <div class="estudio" data-estudio data-modulo="/assets/dist/studio-3d.js?v=f7896afc32" data-modelo="/assets/3d/estudio.json?v=3525d3e649">
+            <div class="estudio-vista" data-estudio-vista></div>
+            <div class="estudio-puntos" data-estudio-puntos aria-hidden="true"></div>
+            <div class="estudio-panel">
+              <div class="estudio-texto">
+                <h2 id="ch-sala">El estudio en 3D</h2>
+                <p data-estudio-texto aria-live="polite">Arrastra para mirar alrededor o elige un punto para acercarte.</p>
+              </div>
+              <div class="estudio-mandos" data-estudio-mandos hidden>
+                <div class="estudio-lista" role="group" aria-label="Puntos del estudio">
+                  <button type="button" data-ir="sala" aria-pressed="true">Sala</button>
+                  <button type="button" data-ir="pantallas" aria-pressed="false">Pantallas</button>
+                  <button type="button" data-ir="monitores" aria-pressed="false">Monitores</button>
+                  <button type="button" data-ir="micro" aria-pressed="false">Micrófono</button>
+                  <button type="button" data-ir="ssl" aria-pressed="false">SSL 2+</button>
+                  <button type="button" data-ir="auriculares" aria-pressed="false">Auriculares</button>
+                  <button type="button" data-ir="sofa" aria-pressed="false">Sofá</button>
+                </div>
+                <div class="estudio-camara" role="group" aria-label="Mover la cámara">
+                  <button type="button" data-camara="izquierda" aria-label="Girar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+                  <button type="button" data-camara="derecha" aria-label="Girar a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+                  <button type="button" data-camara="cerca" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                  <button type="button" data-camara="lejos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                </div>
+              </div>
             </div>
           </div>
         </article>
@@ -201,7 +243,12 @@
       <h2 id="manifesto-title" class="sr-only">Sobre AFRX Studios</h2>
       <p class="manifesto-text" data-word-reveal>La mezcla no es maquillaje. Es dirección. Tu canción tiene que sonar terminada y seguir sonando a ti.</p>
       <div class="manifesto-foot reveal">
-        <p>Me llamo Pedro y AFRX Studios es mi estudio. Soy ingeniero de audio titulado y llevo mezclando y masterizando desde 2018, sobre todo música urbana. Trabajo cada proyecto desde su identidad, no desde una plantilla.</p>
+        <div class="manifesto-bio">
+          <div class="manifesto-brand">
+            <img src="/assets/images/brand/logotipo-claro.webp" alt="AFRX Studios" width="160" height="82" loading="lazy">
+          </div>
+          <p>Me llamo Pedro y AFRX Studios es mi estudio. Soy ingeniero de audio titulado y llevo mezclando y masterizando desde 2018, sobre todo música urbana. Trabajo cada proyecto desde su identidad, no desde una plantilla.</p>
+        </div>
         <dl class="manifesto-facts">
           <div><dt>Desde</dt><dd>2018</dd></div>
           <div><dt>Servicios</dt><dd>Rec / Mix / Master</dd></div>
@@ -237,15 +284,46 @@
           <p>Un presupuesto adaptado al número de temas y al estado del proyecto.</p>
           <a class="studio-link" href="/mixing/reservar/?service=project-pack">Consultar packs</a>
         </article>
+        <article class="studio-price studio-price-addon reveal">
+          <div class="studio-price-addon-copy">
+            <p class="studio-price-tag">Extra opcional · +80 €</p>
+            <h3>Página web de lanzamiento</h3>
+            <p>Añade una web a medida para presentar tu tema con portada, información y enlaces a plataformas. Con Grabación + Mix + Master son 200 € en total.</p>
+          </div>
+          <div class="studio-price-addon-cta">
+            <p class="studio-price-amount"><strong>+80</strong><span>€ · 200 € en total</span></p>
+            <a class="button button-red" href="/mixing/reservar/?service=recording-mix-master-web">Reservar con web</a>
+          </div>
+        </article>
       </div>
     </section>
 
     <section class="studio-works" id="portfolio" aria-labelledby="portfolio-title">
       <video class="studio-works-video" muted playsinline loop preload="none" aria-hidden="true" poster="/assets/video/estudio-detalle.webp" data-ambient data-src="/assets/video/estudio-detalle.mp4" data-src-mobile="/assets/video/estudio-detalle-m.mp4"></video>
-      <div class="studio-works-copy reveal">
-        <h2 id="portfolio-title">Escucha antes<br>de decidir.</h2>
-        <p>Mezclas, masters y proyectos en los que he trabajado, en una playlist de YouTube.</p>
-        <a class="button button-light" href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer">Abrir playlist</a>
+      <div class="studio-works-layout">
+        <div class="studio-works-copy reveal">
+          <h2 id="portfolio-title">Escucha antes<br>de decidir.</h2>
+          <p>Mezclas, masters y proyectos en los que he trabajado. Reproduce la playlist aquí mismo sin salir de la web.</p>
+          <a class="studio-link" href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer">Abrir en YouTube</a>
+        </div>
+        <div class="studio-works-player reveal" data-yt-player data-yt-list="PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP">
+          <button class="studio-player-trigger" type="button" data-yt-trigger aria-label="Reproducir la playlist de trabajos de AFRX Studios en YouTube">
+            <img class="studio-player-poster" src="/assets/video/estudio-detalle.webp" alt="" width="1920" height="1080" loading="lazy" aria-hidden="true">
+            <span class="studio-player-scrim" aria-hidden="true"></span>
+            <span class="studio-player-top" aria-hidden="true">
+              <img class="studio-player-badge" src="/assets/images/brand/avatar-azul.webp" alt="" width="24" height="24" loading="lazy">
+              <span class="studio-player-dot"></span>
+              <span>Playlist de YouTube · AFRX Studios</span>
+            </span>
+            <span class="studio-player-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+            </span>
+            <span class="studio-player-meta">
+              <strong>Reproducir playlist aquí</strong>
+              <span>Se carga YouTube (youtube-nocookie.com) solo al pulsar</span>
+            </span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -275,6 +353,9 @@
 
     <section class="studio-cta" id="contacto" aria-labelledby="contact-title">
       <div class="studio-cta-copy reveal">
+        <div class="studio-cta-brand">
+          <img src="/assets/images/brand/logotipo-claro.webp" alt="AFRX Studios" width="150" height="77" loading="lazy">
+        </div>
         <h2 id="contact-title">¿Tienes un tema?<br><span>Vamos a terminarlo.</span></h2>
         <p>Envíame una demo, una referencia y cuéntame en qué punto está el proyecto.</p>
         <div class="film-actions">
@@ -292,7 +373,9 @@
   </main>
 
   <footer class="site-footer site-footer-studio">
-    <div class="footer-brand">AFRX<span>/STUDIOS</span></div>
+    <div class="footer-brand-studio">
+      <img class="footer-brand-wordmark" src="/assets/images/brand/logotipo-claro.webp" alt="AFRX Studios" width="320" height="165" loading="lazy">
+    </div>
     <div class="footer-links"><a href="/">AfroPX</a><a href="/mixing/reservar/">Reservar</a><a href="#servicios">Servicios</a><a href="#tarifas">Tarifas</a><a href="#portfolio">Trabajos</a><a href="/legal/privacidad/">Privacidad</a><a href="/legal/aviso-legal/">Aviso legal</a></div>
     <div class="footer-meta"><span>© <span data-year></span> AFRX Studios</span><a href="#top">Volver arriba</a></div>
   </footer>

@@ -2707,3 +2707,160 @@ select:disabled {
     transition: none;
   }
 }
+
+/* ---------- Identidad AFRX Studios en /mixing/reservar/ ---------- */
+.booking-page {
+  --black: #0c0b14;
+  --ink: #0c0b14;
+  --paper: #f4f1ea;
+  --grey: #a8a7b8;
+  --panel: #131222;
+  --panel-soft: #1a1930;
+  --red: #1d22e6;
+  --studio-pink: #ff4fa3;
+  --focus: #ff4fa3;
+  background: var(--black);
+  color: var(--paper);
+}
+
+.booking-page ::selection {
+  background: #1d22e6;
+  color: #f4f1ea;
+}
+
+.booking-page .skip-link {
+  background: #1d22e6;
+  color: #f4f1ea;
+}
+
+.booking-page .site-header {
+  background: linear-gradient(to bottom, rgba(12, 11, 20, .98), rgba(12, 11, 20, .82) 70%, transparent);
+}
+
+.booking-page .studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.booking-page .studio-brand-wordmark {
+  height: 2.25rem;
+  width: auto;
+}
+
+.booking-page .site-nav .nav-cta,
+.booking-page .booking-hero > p strong,
+.booking-page .booking-step-heading > span,
+.booking-page .booking-service-index,
+.booking-page .selected-date,
+.booking-page .booking-success .booking-id,
+.booking-page .booking-progress li[data-state="complete"] span,
+.booking-page .consent-field a,
+.booking-page .footer-links a:hover {
+  color: var(--studio-pink);
+}
+
+.booking-page .booking-service:has(input:checked) .booking-service-index,
+.booking-page .booking-service:has(input:checked) small {
+  color: var(--paper);
+}
+
+.booking-page .booking-progress {
+  background: rgba(12, 11, 20, .94);
+}
+
+.booking-page .booking-progress li[data-state="active"] {
+  background: #1d22e6;
+  color: #f4f1ea;
+}
+
+.booking-page .booking-service:hover {
+  background: var(--panel-soft);
+}
+
+.booking-page .booking-service:has(input:checked) {
+  background: #1d22e6;
+  color: #f4f1ea;
+  box-shadow: 0 0 0 2px #f4f1ea;
+}
+
+.booking-page .booking-skeleton {
+  background: linear-gradient(90deg, #131222, #1f1d38, #131222);
+  background-size: 200% 100%;
+}
+
+.booking-page .button-red {
+  background: #1d22e6;
+  border-color: #1d22e6;
+  color: #f4f1ea;
+}
+
+.booking-page .button-red:hover,
+.booking-page .button-red:focus-visible {
+  background: #f4f1ea;
+  border-color: #f4f1ea;
+  color: #0c0b14;
+}
+
+.booking-page .booking-hero-mark {
+  width: clamp(14rem, 28vw, 28rem);
+  height: auto;
+  right: clamp(1rem, 4vw, 4rem);
+  top: 12%;
+  opacity: .09;
+  transform: none;
+  pointer-events: none;
+}
+
+.booking-page .booking-success-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.booking-page .booking-fallback {
+  background: #1d22e6;
+  color: #f4f1ea;
+}
+
+.booking-page .booking-fallback > div,
+.booking-page .booking-fallback a {
+  border-color: rgba(244, 241, 234, .32);
+}
+
+.booking-page .booking-fallback a:hover,
+.booking-page .booking-fallback a:hover strong {
+  color: #f4f1ea;
+}
+
+.booking-page .site-footer-studio {
+  background: #0c0b14;
+  color: #f4f1ea;
+  border-top-color: rgba(244, 241, 234, .16);
+}
+
+.booking-page .footer-brand-studio {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+  max-width: 100%;
+}
+
+.booking-page .footer-brand-wordmark {
+  height: clamp(3.2rem, 8.5vw, 7.5rem);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .booking-page .studio-brand-wordmark {
+    height: 1.9rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .booking-page .studio-brand small {
+    display: none;
+  }
+}
