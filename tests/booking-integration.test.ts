@@ -46,7 +46,7 @@ describe("booking persistence", () => {
       status: "pending",
       local_date: "2026-08-03",
       local_time: "17:00",
-      price_cents: 6000
+      price_cents: 8000
     });
     const slotCount = database.sqlite
       .prepare("SELECT COUNT(*) AS total FROM booking_slots")

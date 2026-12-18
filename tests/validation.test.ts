@@ -54,12 +54,12 @@ describe("booking validation and prices", () => {
 
   it("uses the real configured prices and leaves unknown prices unset", () => {
     expect(serviceSnapshot("recording-mix-master")).toMatchObject({
-      priceCents: 8000,
-      priceLabel: "80 € / canción"
+      priceCents: 12000,
+      priceLabel: "120 € / canción"
     });
     expect(serviceSnapshot("remote-mix-master")).toMatchObject({
-      priceCents: 6000,
-      priceLabel: "60 € / canción"
+      priceCents: 8000,
+      priceLabel: "80 € / canción"
     });
     expect(serviceSnapshot("project-pack")).toMatchObject({
       priceCents: null,
