@@ -2864,3 +2864,61 @@ select:disabled {
     display: none;
   }
 }
+
+/* Reserva: la barra de pasos va pegada a la cabecera y sube con ella cuando se esconde.
+   Cada paso reserva ese hueco al saltar a él, para que el título nunca quede debajo. */
+.booking-page {
+  --paso-aire: clamp(3rem, 7vw, 7rem);
+}
+
+.booking-page .site-header {
+  background: #0c0b14;
+}
+
+.booking-page .booking-progress {
+  top: var(--header-h);
+  transition: top .4s var(--ease);
+}
+
+.booking-page:has(.site-header.is-hidden) .booking-progress {
+  top: 0;
+}
+
+.booking-page .booking-step {
+  padding-block: var(--paso-aire);
+  scroll-margin-top: calc(var(--header-h) + 5rem - var(--paso-aire));
+}
+
+/* En mayúsculas con tilde, las líneas necesitan sitio para la É y la Ó. */
+.booking-page .booking-hero h1 {
+  line-height: .94;
+  letter-spacing: -.05em;
+}
+
+.booking-page .booking-step-heading h2,
+.booking-page .booking-success h2,
+.booking-page .booking-fallback h2 {
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.booking-page .booking-step-heading .selected-date {
+  color: var(--studio-pink) !important;
+  text-transform: none;
+}
+
+.booking-page .booking-step-heading .selected-date::first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  .booking-page {
+    --paso-aire: 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-page .booking-progress {
+    transition: none;
+  }
+}

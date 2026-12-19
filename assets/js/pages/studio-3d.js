@@ -32,11 +32,12 @@ const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const punto = ([x, y, z]) => new Vector3(x, z, -y);
 
 // Posición, mirada, focal en apaisado y en vertical, y giro permitido (radianes) a cada lado.
+// Los topes están medidos con AFROPX-3D/Web/giros.py: más allá, la cámara choca con la silla o la pared.
 // «sala» coincide con el último fotograma de la película: el paso de vídeo a 3D no se nota.
 export const VISTAS = {
-  sala: { pos: [1.06, -2.71, 1.68], mira: [-0.1, -0.27, 0.884], miraV: [0, -0.27, 0.9], focal: 25.7, focalV: 22, giro: [-1.15, 0.35], alza: [-0.22, 0.3] },
+  sala: { pos: [1.06, -2.71, 1.68], mira: [-0.1, -0.27, 0.884], miraV: [0, -0.27, 0.9], focal: 25.7, focalV: 22, giro: [-0.2, 0.85], alza: [-0.1, 0.3] },
   pantallas: { pos: [-0.12, -0.86, 1.06], mira: [-0.01, 0.09, 1], focal: 27, focalV: 21, giro: [-0.55, 0.55], alza: [-0.2, 0.35] },
-  monitores: { pos: [-0.22, -0.72, 1.3], mira: [-0.6, 0.05, 1.13], focal: 34, focalV: 30, giro: [-0.5, 0.75], alza: [-0.25, 0.35] },
+  monitores: { pos: [-0.22, -0.72, 1.3], mira: [-0.6, 0.05, 1.13], focal: 34, focalV: 30, giro: [-0.5, 0.75], alza: [-0.25, 0.04] },
   micro: { pos: [-0.14, -1.06, 1.42], mira: [0.15, -0.27, 1.45], focal: 38, focalV: 31, giro: [-0.8, 0.7], alza: [-0.35, 0.3] },
   ssl: { pos: [0.5, -0.66, 1.2], mira: [0.63, -0.1, 0.815], focal: 42, focalV: 34, giro: [-0.6, 0.5], alza: [-0.25, 0.3] },
   auriculares: { pos: [0.08, -0.78, 0.98], mira: [0.43, -0.3, 0.815], focal: 46, focalV: 36, giro: [-0.5, 0.7], alza: [-0.1, 0.45] },
@@ -562,8 +563,10 @@ export async function crearEstudio(anfitrion, { modelo, primera, movimientoReduc
   });
   lienzo.addEventListener("pointermove", (evento) => {
     if (!dedo || evento.pointerId !== dedo.id) return;
-    const escala = 2.4 / Math.max(320, Math.min(anfitrion.clientWidth, 1100));
-    girar(-(evento.clientX - dedo.x) * escala, (evento.clientY - dedo.y) * escala * 0.7);
+    // Un dedo de lado a lado recorre todo el giro de la vista, ni más ni menos.
+    const [desde, hasta] = VISTAS[vista].giro;
+    const escala = ((hasta - desde) * 1.15) / Math.max(320, Math.min(anfitrion.clientWidth, 1100));
+    girar(-(evento.clientX - dedo.x) * escala, (evento.clientY - dedo.y) * escala * 0.6);
     dedo.x = evento.clientX;
     dedo.y = evento.clientY;
   });
