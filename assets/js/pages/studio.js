@@ -5,6 +5,8 @@
 // "film grain synthesis". El patrón depende del número de fotograma: si el vídeo se para,
 // el grano se queda quieto, y cada fotograma tiene siempre el mismo grano.
 
+import { ALBUM_ID, PLAYLIST_SNAPSHOT } from "../../../config/playlist.js";
+
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 const usePortrait = window.matchMedia("(max-aspect-ratio: 4/5)").matches;
@@ -197,6 +199,7 @@ function initFilm(film) {
   let visible = true;
   let arrived = false;
   let model = null;
+  let backup = false;
 
   const measure = () => {
     viewport = window.innerHeight;
@@ -223,6 +226,11 @@ function initFilm(film) {
     chapters.forEach((item, index) => {
       const shown = clock >= item.from && (clock < item.to || index === last);
       layers[index].style.visibility = shown ? "visible" : "hidden";
+      // Sin modelo, la imagen fija también acompaña el scroll: nunca parece una página colgada.
+      if (backup && shown && !model) {
+        const avance = clamp((clock - item.from) / (item.to - item.from));
+        layers[index].style.transform = `scale(${(1.04 + avance * 0.16).toFixed(4)}) translate3d(0, ${(-avance * 2.5).toFixed(2)}%, 0)`;
+      }
 
       const progress = (scrollY - item.top) / item.span;
       let frameVisible = false;
@@ -306,7 +314,67 @@ function initFilm(film) {
     clock: () => Math.max(0, clock),
     onVisible: (notify) => new IntersectionObserver(([entry]) => notify(entry.isIntersecting)).observe(film),
     setModel: (value) => { model = value; },
+    showBackup: () => {
+      if (backup) return;
+      backup = true;
+      film.querySelectorAll("[data-film-layer] [data-srcset]").forEach((source) => { source.srcset = source.dataset.srcset; });
+      film.querySelectorAll("[data-film-layer] [data-src]").forEach((image) => { image.src = image.dataset.src; });
+    },
+    refresh: () => { measure(); render(); },
     stage: film.querySelector(".film-stage")
+  };
+}
+
+/* ---------- Pantalla de carga ---------- */
+
+// El logo se llena con el progreso real. Se abre cuando el estudio está descargado, montado y ensayado.
+function initCarga() {
+  const html = document.documentElement;
+  const pantalla = document.querySelector("[data-carga]");
+  if (!pantalla || !html.classList.contains("cargando")) return { progreso() {}, abrir() {}, abierta: () => true };
+  const barra = pantalla.querySelector("[data-carga-barra]");
+  const cifra = pantalla.querySelector("[data-carga-cifra]");
+  const entrar = pantalla.querySelector("[data-carga-entrar]");
+  let real = 0;
+  let visto = 0;
+  let abierta = false;
+  let alAbrir = null;
+  let antes = performance.now();
+
+  const pintar = (ahora) => {
+    if (!html.classList.contains("cargando")) return;
+    const paso = Math.min(0.1, (ahora - antes) / 1000);
+    antes = ahora;
+    visto += (real - visto) * (1 - Math.exp(-paso * 9));
+    if (real - visto < 0.004) visto = real;
+    const tanto = Math.round(visto * 100);
+    pantalla.style.setProperty("--nivel", `${(100 - visto * 100).toFixed(1)}%`);
+    cifra.textContent = `${tanto} %`;
+    barra.setAttribute("aria-valuenow", String(tanto));
+    if (abierta && visto >= 0.995) {
+      html.classList.remove("cargando");
+      return;
+    }
+    window.requestAnimationFrame(pintar);
+  };
+  window.requestAnimationFrame(pintar);
+
+  const forzar = () => {
+    if (abierta) return;
+    abierta = true;
+    alAbrir?.();
+    html.classList.remove("cargando");
+  };
+  // Con mala cobertura, a los 6 s se puede pasar; a los 12 s se entra solo.
+  window.setTimeout(() => { if (!abierta) entrar.hidden = false; }, 6000);
+  window.setTimeout(forzar, 12000);
+  entrar.addEventListener("click", forzar);
+  return {
+    progreso: (valor) => { real = Math.max(real, valor); },
+    abrir: () => { real = 1; abierta = true; },
+    forzar,
+    alForzar: (aviso) => { alAbrir = aviso; },
+    abierta: () => abierta
   };
 }
 
@@ -323,7 +391,7 @@ const PUNTOS = {
   sofa: { nombre: "Sofá", en: [-0.1, -2, 0.6], texto: "Dos plazas para sentarse a escuchar el tema entero." }
 };
 
-function initEstudio(host, film) {
+function initEstudio(host, film, carga) {
   const vista = host.querySelector("[data-estudio-vista]");
   const marcas = host.querySelector("[data-estudio-puntos]");
   const texto = host.querySelector("[data-estudio-texto]");
@@ -334,6 +402,7 @@ function initEstudio(host, film) {
   let estudio = null;
   let estado = "espera";
   let cerca = false;
+  let intentos = 0;
 
   const puntos = Object.entries(PUNTOS).filter(([, { en }]) => en).map(([id, { nombre, en }]) => {
     const marca = document.createElement("button");
@@ -378,22 +447,35 @@ function initEstudio(host, film) {
   const cargar = async () => {
     if (estado !== "espera") return;
     estado = "cargando";
+    intentos += 1;
     texto.textContent = "Cargando el estudio en 3D…";
     try {
+      const previa = window.__estudio;
       const { crearEstudio } = await import(host.dataset.modulo);
-      estudio = await crearEstudio(vista, { modelo: host.dataset.modelo, movimientoReducido: reduceMotion, alMover: colocarMarcas });
+      estudio = await crearEstudio(vista, {
+        modelo: previa?.url ?? host.dataset.modelo,
+        primera: intentos === 1 ? previa?.primera : undefined,
+        movimientoReducido: reduceMotion,
+        alMover: colocarMarcas,
+        alProgreso: carga.progreso
+      });
       if (film && !film.isArrived()) estudio.seguir(film.clock());
       else estudio.liberar();
       film?.setModel(estudio);
       estado = "lista";
       mandos.hidden = false;
       texto.textContent = PUNTOS.sala.texto;
+      actualizar();
+      carga.abrir();
     } catch (error) {
-      estado = "fallo";
-      texto.textContent = "Tu navegador no puede mostrar el modelo en 3D, pero esta es la sala.";
       console.warn("Estudio 3D:", error);
+      vista.querySelectorAll("canvas").forEach((lienzo) => lienzo.remove());
+      estado = "fallo";
+      film?.showBackup();
+      texto.textContent = "Tu navegador no puede mostrar el modelo en 3D, pero esta es la sala.";
+      actualizar();
+      carga.forzar?.();
     }
-    actualizar();
   };
 
   botones.forEach((boton) => boton.addEventListener("click", () => ir(boton.dataset.ir)));
@@ -412,23 +494,27 @@ function initEstudio(host, film) {
     }
     actualizar();
   });
+  // Los móviles tiran el 3D de la memoria al cambiar de aplicación. Se vuelve a montar al
+  // regresar (sale de la caché) y, mientras, acompañan las imágenes fijas.
   vista.addEventListener("estudio:perdido", () => {
     estudio?.destruir();
     estudio = null;
     film?.setModel(null);
-    estado = "fallo";
+    film?.showBackup();
     mandos.hidden = true;
+    estado = intentos < 4 ? "espera" : "fallo";
     actualizar();
+    if (document.visibilityState === "visible") window.setTimeout(cargar, 300);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && estado === "espera" && intentos > 0) cargar();
   });
 
   if (film) {
-    // La portada se ve al instante con su póster; el modelo llega justo después de la carga.
     film.onVisible((valor) => { cerca = valor; actualizar(); });
-    const ahorro = navigator.connection?.saveData;
-    if (ahorro) {
-      new IntersectionObserver(([entrada]) => { if (entrada.isIntersecting) cargar(); }).observe(host);
-    } else if (document.readyState === "complete") cargar();
-    else window.addEventListener("load", cargar, { once: true });
+    carga.alForzar?.(() => { if (estado !== "lista") film.showBackup(); });
+    if (carga.abierta()) film.showBackup();
+    cargar();
     return;
   }
   new IntersectionObserver(([entrada]) => { if (entrada.isIntersecting) cargar(); }, { rootMargin: "100% 0px" }).observe(host);
@@ -443,7 +529,7 @@ function initEstudio(host, film) {
 function initAmbient(video) {
   if (reduceMotion) return;
   const host = video.parentElement;
-  const grain = attachGrain(host, "studio-works-canvas");
+  let grain = null;
   let loaded = false;
   let playing = false;
   let lastFrame = -1;
@@ -464,20 +550,25 @@ function initAmbient(video) {
     else window.requestAnimationFrame(loop);
   };
 
-  if (grain) {
+  // El lienzo del grano se crea al llegar a la sección: hacerlo al abrir frenaba la carga.
+  const prepararGrano = () => {
+    grain = attachGrain(host, "studio-works-canvas");
+    if (!grain) return;
     video.addEventListener("playing", () => {
       if (playing) return;
       playing = true;
       loop();
     });
     video.addEventListener("pause", () => { playing = false; });
-  }
+  };
 
   new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         if (!loaded) {
           loaded = true;
+          prepararGrano();
+          video.poster = video.dataset.poster;
           video.src = sourceFor(video);
         }
         video.play().catch(() => {});
@@ -523,33 +614,105 @@ function initWordReveal(element) {
   update();
 }
 
-/* ---------- Reproductor de la playlist de YouTube ---------- */
+/* ---------- Trabajos: canciones con sus visitas ---------- */
 
-function initPlaylistPlayer(container) {
-  const listId = container.dataset.ytList?.trim();
-  const trigger = container.querySelector("[data-yt-trigger]");
-  if (!listId || !trigger) return;
+const VISIBLES = 6;
+const ALBUM = { id: ALBUM_ID, title: "A la gente buena le pasan cosas malas" };
+const cifras = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
 
-  trigger.addEventListener("click", () => {
-    const iframe = document.createElement("iframe");
-    iframe.className = "studio-player-frame";
-    iframe.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0`;
-    iframe.title = "Playlist de trabajos de AFRX Studios en YouTube";
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    iframe.allowFullscreen = true;
-    container.replaceChildren(iframe);
-    container.classList.add("is-loaded");
+// El álbum abre la sección y es lo que suena por defecto. Debajo, las demás canciones de la
+// lista, de más a menos vistas: al elegir una, suena en el mismo reproductor.
+function initTrabajos(host) {
+  const uno = (nombre) => host.querySelector(`[data-trabajos-${nombre}]`);
+  const [visor, play, ahora, album, lista, mas, total] = ["visor", "play", "ahora", "album", "lista", "mas", "total"].map(uno);
+  let videos = PLAYLIST_SNAPSHOT;
+  let sonando = null;
+  let abiertas = false;
 
-    const ambient = container.closest(".studio-works")?.querySelector("[data-ambient]");
-    if (ambient && !ambient.paused) ambient.pause();
-  });
+  const plegar = () => {
+    const filas = [...lista.children];
+    filas.forEach((fila, puesto) => { fila.hidden = !abiertas && puesto >= VISIBLES; });
+    mas.hidden = filas.length <= VISIBLES;
+    mas.textContent = abiertas ? "Ver menos" : `Ver las ${filas.length}`;
+    mas.setAttribute("aria-expanded", String(abiertas));
+  };
+  const marcar = () => {
+    lista.querySelectorAll("button").forEach((boton) => {
+      if (boton.dataset.id === sonando) boton.setAttribute("aria-current", "true");
+      else boton.removeAttribute("aria-current");
+    });
+  };
+
+  const pintar = () => {
+    total.textContent = cifras.format(videos.reduce((suma, { views }) => suma + views, 0));
+    lista.replaceChildren(...videos.filter(({ id }) => id !== ALBUM_ID).map((cancion) => {
+      const fila = document.createElement("li");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "studio-track";
+      boton.dataset.id = cancion.id;
+      const imagen = document.createElement("img");
+      Object.assign(imagen, { alt: "", width: 320, height: 180, loading: "lazy", src: `/api/playlist/miniatura/${cancion.id}` });
+      const nombre = document.createElement("strong");
+      nombre.textContent = cancion.title;
+      const cifra = document.createElement("span");
+      cifra.textContent = `${cifras.format(cancion.views)} visitas`;
+      boton.append(imagen, nombre, cifra);
+      boton.addEventListener("click", () => reproducir(cancion));
+      fila.append(boton);
+      return fila;
+    }));
+    plegar();
+    marcar();
+  };
+
+  function reproducir({ id, title }) {
+    sonando = id;
+    const marco = document.createElement("iframe");
+    marco.className = "studio-player-frame";
+    marco.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+    marco.title = `${title}, en YouTube`;
+    marco.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    marco.referrerPolicy = "strict-origin-when-cross-origin";
+    marco.allowFullscreen = true;
+    visor.replaceChildren(marco);
+    const otra = id !== ALBUM_ID;
+    ahora.hidden = !otra;
+    album.hidden = !otra;
+    ahora.textContent = otra ? `Suena: ${title}` : "";
+    marcar();
+    host.closest(".studio-works")?.querySelector("[data-ambient]")?.pause();
+    // La lista queda debajo del reproductor: se sube para ver qué suena.
+    const { top, bottom } = visor.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) {
+      visor.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
+  play.addEventListener("click", () => reproducir(ALBUM));
+  album.addEventListener("click", () => reproducir(ALBUM));
+  mas.addEventListener("click", () => { abiertas = !abiertas; plegar(); });
+  // Nada de esta sección se descarga hasta que el visitante se acerca a ella.
+  const observador = new IntersectionObserver(([entrada]) => {
+    if (!entrada.isIntersecting) return;
+    observador.disconnect();
+    pintar();
+    fetch("/api/playlist")
+      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+      .then((datos) => {
+        if (!datos?.live || !datos.videos?.length) return;
+        videos = datos.videos;
+        pintar();
+      })
+      .catch(() => {}); // Si YouTube no contesta, se queda la copia guardada.
+  }, { rootMargin: "900px 0px" });
+  observador.observe(host);
 }
 
 const film = document.querySelector("[data-film]");
 const reloj = film && !reduceMotion && "IntersectionObserver" in window && "fetch" in window ? initFilm(film) : null;
 const sala = document.querySelector("[data-estudio]");
-if (sala && "IntersectionObserver" in window) initEstudio(sala, reloj);
+if (sala && "IntersectionObserver" in window) initEstudio(sala, reloj, initCarga());
 document.querySelectorAll("[data-ambient]").forEach(initAmbient);
 document.querySelectorAll("[data-word-reveal]").forEach(initWordReveal);
-document.querySelectorAll("[data-yt-player]").forEach(initPlaylistPlayer);
+document.querySelectorAll("[data-trabajos]").forEach(initTrabajos);

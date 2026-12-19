@@ -1,17 +1,15 @@
 // Estudio en 3D. El modelo sale de Blender (AFROPX-3D/Web) con la luz de Cycles guardada en
 // cada vértice: aquí solo se calculan los reflejos, así que no hay luces ni sombras en directo.
-// three.js va fijado a la 0.180: desde la 0.181 el filtrado de reflejos (PMREM) tarda muchos
-// segundos en compilar en Windows. Si se actualiza, hay que volver a medir la carga.
+// three.js va fijado a la 0.180 porque los reflejos usan su atlas CubeUV, que cambió después.
 // Se carga bajo demanda desde studio.js y solo repinta cuando algo cambia.
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color,
-  CustomToneMapping, DataTexture, DataUtils, EquirectangularReflectionMapping, HalfFloatType, LinearFilter,
-  LinearSRGBColorSpace, Mesh, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator,
-  RepeatWrapping, RGBAFormat, Scene, ShaderChunk, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
+  CustomToneMapping, DataTexture, DataUtils, HalfFloatType, LinearFilter,
+  LinearSRGBColorSpace, Mesh, PerspectiveCamera,
+  RepeatWrapping, RGBAFormat, Scene, ShaderChunk, ShaderMaterial, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
   Vector3, WebGLRenderer
 } from "three";
-
-const BASE = "/assets/3d/";
+import { gunzip } from "fflate";
 
 // Blender revela con AgX «Medium High Contrast»; three.js solo trae el AgX base.
 // Se aplica encima una curva ajustada contra el último fotograma de la película.
@@ -53,24 +51,116 @@ const HALOS = [
   { en: [-0.52, -0.1, 0.83], color: "#cfdcff", lado: 0.42, fuerza: 0.2 }
 ];
 
-function descomprimir(respuesta) {
-  return respuesta.arrayBuffer().then((datos) => {
-    const cabecera = new Uint8Array(datos, 0, 2);
-    if (cabecera[0] !== 0x1f || cabecera[1] !== 0x8b) return datos;
-    return new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  });
+/* ---------- Descarga y descompresión ---------- */
+
+const esperar = (ms) => new Promise((listo) => { setTimeout(listo, ms); });
+
+// Descarga con progreso. Si la red se queda muda 9 s, corta y reintenta: en los navegadores
+// de dentro de las apps una petición puede quedarse colgada para siempre.
+async function descargar(url, primera, alProgreso) {
+  let fallo;
+  for (let intento = 0; intento < 3; intento += 1) {
+    const control = new AbortController();
+    let alarma;
+    const vigilar = () => {
+      clearTimeout(alarma);
+      alarma = setTimeout(() => control.abort(), 9000);
+    };
+    const muda = new Promise((_, rechazar) => {
+      control.signal.addEventListener("abort", () => rechazar(new Error("Descarga parada")));
+    });
+    try {
+      vigilar();
+      const peticion = intento === 0 && primera ? primera : fetch(url, { signal: control.signal });
+      const respuesta = await Promise.race([peticion, muda]);
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      const total = Number(respuesta.headers.get("content-length")) || 1.6e6;
+      if (!respuesta.body?.getReader) return new Uint8Array(await Promise.race([respuesta.arrayBuffer(), muda]));
+      const lector = respuesta.body.getReader();
+      const trozos = [];
+      let llevo = 0;
+      for (;;) {
+        const { done, value } = await Promise.race([lector.read(), muda]);
+        if (done) break;
+        vigilar();
+        trozos.push(value);
+        llevo += value.length;
+        alProgreso(Math.min(1, llevo / total));
+      }
+      const junto = new Uint8Array(llevo);
+      let en = 0;
+      for (const trozo of trozos) { junto.set(trozo, en); en += trozo.length; }
+      return junto;
+    } catch (error) {
+      fallo = error;
+      await esperar(400 * (intento + 1));
+    } finally {
+      clearTimeout(alarma);
+    }
+  }
+  throw fallo;
 }
 
-async function leer(ruta, signal) {
-  const respuesta = await fetch(ruta, { signal });
-  if (!respuesta.ok) throw new Error(`${ruta}: HTTP ${respuesta.status}`);
-  return respuesta;
+function descomprimir(bytes) {
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
+  if (typeof DecompressionStream !== "undefined") {
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then((b) => new Uint8Array(b));
+  }
+  // iOS anterior a 16.4 no trae DecompressionStream.
+  return new Promise((listo, error) => { gunzip(bytes, (e, salida) => (e ? error(e) : listo(salida))); });
 }
 
-async function cargarEntorno(renderer, ruta, maxLuz) {
+/* ---------- Formato del modelo (lo escribe scripts/importar-estudio.mjs) ---------- */
+
+// Cada canal viene como diferencias en zigzag con sus bytes separados. Se deja un cuarto canal
+// vacío porque las gráficas de los móviles leen mejor los datos alineados a cuatro.
+function leerPlanos(datos, en, n, canales, bytes, salida, ancho, factor = 1) {
+  for (let c = 0; c < canales; c += 1) {
+    let valor = 0;
+    for (let i = 0; i < n; i += 1) {
+      let z = 0;
+      for (let b = 0; b < bytes; b += 1) z |= datos[en + (c * bytes + b) * n + i] << (8 * b);
+      valor += (z >>> 1) ^ -(z & 1);
+      salida[i * ancho + c] = valor * factor;
+    }
+  }
+  return salida;
+}
+
+function leerIndices(datos, en, n, vertices) {
+  const salida = new (vertices < 65536 ? Uint16Array : Uint32Array)(n);
+  let alto = 0;
+  for (let i = 0; i < n; i += 1) {
+    const z = datos[en + i] | (datos[en + n + i] << 8) | (datos[en + 2 * n + i] << 16);
+    const v = alto - ((z >>> 1) ^ -(z & 1));
+    salida[i] = v;
+    if (v >= alto) alto = v + 1;
+  }
+  return salida;
+}
+
+function leerModelo(bytes) {
+  const largo = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
+  return { indice: JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + largo))), datos: bytes.subarray(4 + largo) };
+}
+
+function crearGeometria(g, datos) {
+  const geometria = new BufferGeometry();
+  geometria.setAttribute("position", new BufferAttribute(leerPlanos(datos, g.pos, g.v, 3, 3, new Uint16Array(g.v * 4), 4), 4));
+  geometria.setAttribute("normal", new BufferAttribute(leerPlanos(datos, g.nor, g.v, 3, 2, new Int8Array(g.v * 4), 4), 4, true));
+  if (g.luz !== undefined) geometria.setAttribute("luz", new BufferAttribute(leerPlanos(datos, g.luz, g.v, 3, 2, new Uint16Array(g.v * 4), 4, 64), 4, true));
+  if (g.uv !== undefined) geometria.setAttribute("uv", new BufferAttribute(leerPlanos(datos, g.uv, g.v, 2, 3, new Float32Array(g.v * 2), 2, 1 / 4096), 2));
+  geometria.setIndex(new BufferAttribute(leerIndices(datos, g.idx, g.i, g.v), 1));
+  return geometria;
+}
+
+// Los reflejos llegan ya filtrados por rugosidad (atlas CubeUV de three.js 0.180); los calcula
+// scripts/reflejos-estudio.mjs.
+async function cargarReflejos(ruta, maxLuz) {
   const imagen = new Image();
   imagen.src = ruta;
   await imagen.decode();
+  URL.revokeObjectURL(ruta);
   const { naturalWidth: w, naturalHeight: h } = imagen;
   const lienzo = document.createElement("canvas");
   lienzo.width = w;
@@ -80,79 +170,136 @@ async function cargarEntorno(renderer, ruta, maxLuz) {
   const px = ctx.getImageData(0, 0, w, h).data;
   const tabla = Uint16Array.from({ length: 256 }, (_, i) => DataUtils.toHalfFloat((i / 255) ** 2 * maxLuz));
   const salida = new Uint16Array(w * h * 4);
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
-      const a = (y * w + x) * 4;
-      const b = ((h - 1 - y) * w + x) * 4;
-      salida[b] = tabla[px[a]];
-      salida[b + 1] = tabla[px[a + 1]];
-      salida[b + 2] = tabla[px[a + 2]];
-      salida[b + 3] = 15360; // 1 en coma flotante de 16 bits
-    }
+  for (let i = 0; i < salida.length; i += 4) {
+    salida[i] = tabla[px[i]];
+    salida[i + 1] = tabla[px[i + 1]];
+    salida[i + 2] = tabla[px[i + 2]];
+    salida[i + 3] = 15360; // 1 en coma flotante de 16 bits
   }
   const textura = new DataTexture(salida, w, h, RGBAFormat, HalfFloatType);
-  textura.colorSpace = LinearSRGBColorSpace;
-  textura.mapping = EquirectangularReflectionMapping;
   textura.minFilter = LinearFilter;
   textura.magFilter = LinearFilter;
   textura.needsUpdate = true;
-  const pmrem = new PMREMGenerator(renderer);
-  const entorno = pmrem.fromEquirectangular(textura).texture;
-  textura.dispose();
-  pmrem.dispose();
-  return entorno;
+  return textura;
 }
 
-// Grano del gotelé: en Blender es relieve de la pared. Aquí la luz ya está horneada, así que se
-// imita sombreando un ruido en relieve, y se apaga a distancia para que no haga aguas.
-const GOTELE = `
+/* ---------- El único programa de la escena ---------- */
+
+// Hace lo justo: luz horneada, reflejos del entorno y piezas que brillan. El material genérico de
+// three.js daba lo mismo, pero sus programas tardaban segundos en compilar en móviles.
+const VERTICES = `
+  attribute vec3 luz;
+  uniform float uEscalaLuz;
+  varying vec3 vLuz;
+  varying vec3 vSitio;
+  varying vec3 vNormal;
+  varying vec2 vUv;
+  void main() {
+    vec3 cubo = luz * uEscalaLuz;
+    vLuz = cubo * cubo * cubo;
+    vNormal = normal; // Ya viene en el espacio de la sala.
+    vUv = uv;
+    vec4 sitio = modelMatrix * vec4(position, 1.0);
+    vSitio = sitio.xyz;
+    gl_Position = projectionMatrix * viewMatrix * sitio;
+  }`;
+
+const FRAGMENTOS = `
+  #include <common>
+  #define ENVMAP_TYPE_CUBE_UV
+  #include <cube_uv_reflection_fragment>
+  uniform sampler2D uReflejos;
+  uniform sampler2D uMapa;
+  uniform sampler2D uMapaBrillo;
+  uniform vec3 uColor;
+  uniform vec3 uBrillo;
+  uniform float uRugosidad;
+  uniform float uMetal;
+  uniform float uReflejo;
+  uniform float uOpacidad;
+  uniform float uGotele;
+  uniform float uMaxLuz;
+  varying vec3 vLuz;
+  varying vec3 vSitio;
+  varying vec3 vNormal;
+  varying vec2 vUv;
+
   float azar(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
   float ruido(vec3 p) {
-    vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
     return mix(mix(mix(azar(i), azar(i + vec3(1,0,0)), f.x), mix(azar(i + vec3(0,1,0)), azar(i + vec3(1,1,0)), f.x), f.y),
       mix(mix(azar(i + vec3(0,0,1)), azar(i + vec3(1,0,1)), f.x), mix(azar(i + vec3(0,1,1)), azar(i + vec3(1,1,1)), f.x), f.y), f.z);
   }
   float relieve(vec3 p) { return ruido(p) * .65 + ruido(p * 2.1 + 7.) * .35; }
-`;
 
-function conLuz(material, maxLuz, gotele) {
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 luz;\nvarying vec3 vLuz;\nvarying vec3 vSitio;")
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvLuz = luz * luz * ${maxLuz.toFixed(1)};\nvSitio = (modelMatrix * vec4(position, 1.)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vLuz;\nvarying vec3 vSitio;\n${gotele ? GOTELE : ""}`)
-      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
-        reflectedLight.indirectDiffuse = vLuz * material.diffuseColor;
-        ${gotele ? `vec3 g = vSitio * 290.;
-        float nitido = 1. - smoothstep(.5, 1.5, length(fwidth(g)));
-        if (nitido > 0.) reflectedLight.indirectDiffuse *= 1. + nitido * .62 * (relieve(g) - relieve(g + vec3(.5, .75, .5)));` : ""}
-        float tapado = clamp(dot(vLuz, vec3(.3, .5, .2)) * 3.0 + .18, 0.0, 1.0);
-        reflectedLight.indirectSpecular *= tapado;`);
-  };
-  material.customProgramCacheKey = () => (gotele ? "luz-gotele" : "luz-horneada");
-  return material;
-}
+  void main() {
+    vec3 luz = vLuz * uMaxLuz;
+    // Gotelé: en Blender es relieve. Con la luz ya horneada se imita sombreando un ruido, y se apaga
+    // a distancia para que no haga aguas.
+    if (uGotele > 0.5) {
+      vec3 g = vSitio * 290.;
+      float nitido = 1. - smoothstep(.5, 1.5, length(fwidth(g)));
+      if (nitido > 0.) luz *= 1. + nitido * .62 * (relieve(g) - relieve(g + vec3(.5, .75, .5)));
+    }
+    vec3 base = uColor * texture2D(uMapa, vUv).rgb;
+    vec3 normal = normalize(vNormal);
+    vec3 vista = normalize(cameraPosition - vSitio);
+    float frente = saturate(dot(normal, vista));
+    vec3 rebote = normalize(mix(reflect(-vista, normal), normal, uRugosidad * uRugosidad));
+    vec3 reflejo = textureCubeUV(uReflejos, rebote, max(uRugosidad, .0525)).rgb * uReflejo;
+    // Aproximación de Karis al brillo especular.
+    vec4 r = uRugosidad * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04);
+    float a004 = min(r.x * r.x, exp2(-9.28 * frente)) * r.x + r.y;
+    vec2 ab = vec2(-1.04, 1.04) * a004 + r.zw;
+    vec3 especular = mix(vec3(.04), base, uMetal) * ab.x + ab.y;
+    float tapado = uOpacidad < 1. ? 1. : clamp(dot(luz, vec3(.3, .5, .2)) * 3. + .18, 0., 1.);
+    vec3 color = base * (1. - uMetal) * luz + reflejo * especular * tapado + uBrillo * texture2D(uMapaBrillo, vUv).rgb;
+    gl_FragColor = vec4(color, uOpacidad);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
 
-function crearMaterial(dato, texturas, maxLuz) {
+function fabricaDeMateriales(indice, texturas, reflejos) {
+  const blanca = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  blanca.needsUpdate = true;
   const color = (c) => new Color().setRGB(c[0], c[1], c[2], LinearSRGBColorSpace);
-  if (dato.vidrio) {
-    return new MeshStandardMaterial({
-      color: "#06110f", roughness: 0.04, metalness: 0, transparent: true,
-      opacity: dato.nombre.startsWith("Vidrio") ? 0.5 : 0.3, depthWrite: false, envMapIntensity: 3
+  const { width, height } = reflejos.image;
+  const defines = {
+    CUBEUV_TEXEL_WIDTH: (1 / width).toFixed(10),
+    CUBEUV_TEXEL_HEIGHT: (1 / height).toFixed(10),
+    CUBEUV_MAX_MIP: (Math.log2(height) - 2).toFixed(1)
+  };
+  const comunes = {
+    uReflejos: { value: reflejos },
+    uMaxLuz: { value: indice.maxLuz },
+    uEscalaLuz: { value: 65535 / 64 / indice.niveles }
+  };
+  return (dato) => {
+    // Los LED pequeños, a su potencia real, se queman y pierden el color: se contienen.
+    const led = ["4K • activo", "Señal", "RGB • rosa"].includes(dato.nombre);
+    const fuerza = led ? Math.min(dato.fuerza, 0.8) : dato.fuerza;
+    const ventana = dato.vidrio && !dato.nombre.startsWith("Vidrio");
+    return new ShaderMaterial({
+      vertexShader: VERTICES,
+      fragmentShader: FRAGMENTOS,
+      defines,
+      transparent: dato.vidrio,
+      depthWrite: !dato.vidrio,
+      uniforms: {
+        ...comunes,
+        uMapa: { value: texturas.get(dato.mapa) ?? blanca },
+        uMapaBrillo: { value: texturas.get(dato.mapaEmi) ?? blanca },
+        uColor: { value: dato.vidrio ? new Color("#06110f") : color(dato.color) },
+        uBrillo: { value: color(dato.mapaEmi ? [1, 1, 1] : dato.emi).multiplyScalar(dato.vidrio ? 0 : fuerza) },
+        uRugosidad: { value: dato.vidrio ? 0.04 : dato.rug },
+        uMetal: { value: dato.vidrio ? 0 : dato.met },
+        uReflejo: { value: dato.vidrio ? 3 : 1 + dato.met * 1.4 },
+        uOpacidad: { value: dato.vidrio ? (ventana ? 0.3 : 0.5) : 1 },
+        uGotele: { value: dato.nombre.startsWith("Gotelé") ? 1 : 0 }
+      }
     });
-  }
-  // Los LED pequeños, a su potencia real, se queman y pierden el color: se contienen.
-  const led = ["4K • activo", "Señal", "RGB • rosa"].includes(dato.nombre);
-  const brillo = led ? Math.min(dato.fuerza, 0.8) : dato.fuerza;
-  const material = new MeshStandardMaterial({
-    color: color(dato.color), roughness: dato.rug, metalness: dato.met,
-    envMapIntensity: 1 + dato.met * 1.4,
-    emissive: color(dato.mapaEmi ? [1, 1, 1] : dato.emi), emissiveIntensity: brillo
-  });
-  if (dato.mapa) material.map = texturas.get(dato.mapa);
-  if (dato.mapaEmi) material.emissiveMap = texturas.get(dato.mapaEmi);
-  return conLuz(material, maxLuz, dato.nombre.startsWith("Gotelé"));
+  };
 }
 
 function crearHalo({ en, color, lado, fuerza }) {
@@ -175,8 +322,13 @@ function crearHalo({ en, color, lado, fuerza }) {
   return halo;
 }
 
-export async function crearEstudio(anfitrion, { modelo, signal, movimientoReducido = false, alMover } = {}) {
-  if (typeof DecompressionStream === "undefined") throw new Error("Navegador sin DecompressionStream");
+export async function crearEstudio(anfitrion, { modelo, primera, movimientoReducido = false, alMover, alProgreso = () => {} } = {}) {
+  // El progreso es real: la descarga cuenta como tres cuartos y el resto es montarlo.
+  const avance = { modelo: 0, texturas: 0, listo: 0 };
+  const avisar = (parte, valor) => {
+    avance[parte] = valor;
+    alProgreso(avance.modelo * 0.75 + avance.texturas * 0.08 + avance.listo * 0.17);
+  };
   const tactil = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
   const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setClearColor("#020309");
@@ -186,32 +338,33 @@ export async function crearEstudio(anfitrion, { modelo, signal, movimientoReduci
   const escena = new Scene();
   const camara = new PerspectiveCamera(50, 1, 0.02, 40);
 
-  // El índice llega con versión en la URL (la pone el build) y trae la de los demás archivos:
-  // así la caché nunca mezcla un modelo nuevo con piezas del anterior.
-  const indice = await leer(modelo, signal).then((r) => r.json());
-  const archivo = (nombre) => `${BASE}${nombre}?v=${indice.version}`;
-  const datos = await leer(archivo("estudio.bin"), signal).then(descomprimir);
-  const nombres = [...new Set(indice.materiales.flatMap((m) => [m.mapa, m.mapaEmi].filter(Boolean)))];
+  const { indice, datos } = leerModelo(await descomprimir(await descargar(modelo, primera, (p) => avisar("modelo", p))));
+  avisar("modelo", 1);
+  // Las imágenes vienen dentro del mismo archivo.
+  const enlace = (nombre) => {
+    const [en, largo] = indice.imagenes[nombre];
+    return URL.createObjectURL(new Blob([datos.subarray(en, en + largo)], { type: "image/webp" }));
+  };
+  const nombres = Object.keys(indice.imagenes).filter((nombre) => nombre !== "reflejos");
+  let montadas = 0;
   const cargador = new TextureLoader();
   const texturas = new Map(await Promise.all(nombres.map(async (nombre) => {
-    const textura = await cargador.loadAsync(archivo(nombre));
+    const url = enlace(nombre);
+    const textura = await cargador.loadAsync(url);
+    URL.revokeObjectURL(url);
     textura.colorSpace = SRGBColorSpace;
     textura.wrapS = RepeatWrapping;
     textura.wrapT = RepeatWrapping;
     textura.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    montadas += 1;
+    avisar("texturas", montadas / nombres.length);
     return [nombre, textura];
   })));
-  escena.environment = await cargarEntorno(renderer, archivo("entorno.webp"), indice.maxLuz);
+  const reflejos = await cargarReflejos(enlace("reflejos"), indice.maxLuz);
 
-  const materiales = indice.materiales.map((m) => crearMaterial(m, texturas, indice.maxLuz));
+  const materiales = indice.materiales.map(fabricaDeMateriales(indice, texturas, reflejos));
   for (const g of indice.grupos) {
-    const geometria = new BufferGeometry();
-    geometria.setAttribute("position", new BufferAttribute(new Uint16Array(datos, g.pos, g.v * 3), 3));
-    geometria.setAttribute("normal", new BufferAttribute(new Int8Array(datos, g.nor, g.v * 3), 3, true));
-    if (g.luz !== undefined) geometria.setAttribute("luz", new BufferAttribute(new Uint16Array(datos, g.luz, g.v * 3), 3, true));
-    if (g.uv !== undefined) geometria.setAttribute("uv", new BufferAttribute(new Float32Array(datos, g.uv, g.v * 2), 2));
-    const Indices = g.v < 65536 ? Uint16Array : Uint32Array;
-    geometria.setIndex(new BufferAttribute(new Indices(datos, g.idx, g.i), 1));
+    const geometria = crearGeometria(g, datos);
     const malla = new Mesh(geometria, materiales[g.m]);
     malla.position.fromArray(g.min);
     malla.scale.fromArray(g.esc);
@@ -339,6 +492,8 @@ export async function crearEstudio(anfitrion, { modelo, signal, movimientoReduci
   const pedir = () => { if (!pedido) pedido = window.requestAnimationFrame(pintar); };
   const invalidar = () => { pendiente = true; if (activo) pedir(); };
 
+  // Pintar antes de que la gráfica termine de compilar bloquearía la página entera.
+  let compilado = false;
   const medir = () => {
     const ancho = anfitrion.clientWidth;
     const alto = anfitrion.clientHeight;
@@ -347,7 +502,7 @@ export async function crearEstudio(anfitrion, { modelo, signal, movimientoReduci
     camara.aspect = ancho / alto;
     renderer.setSize(ancho, alto, false);
     pendiente = true;
-    pintar(performance.now());
+    if (compilado) pintar(performance.now());
   };
 
   const girar = (dAz, dAl) => {
@@ -426,9 +581,31 @@ export async function crearEstudio(anfitrion, { modelo, signal, movimientoReduci
 
   lienzo.setAttribute("aria-hidden", "true");
   anfitrion.prepend(lienzo);
+  medir();
+  await renderer.compileAsync(escena, camara);
+  compilado = true;
+  avisar("listo", 0.5);
+  // Se ensaya el recorrido antes de abrir la puerta: así la gráfica ya tiene todo subido y el
+  // primer desliz no da tirones. De paso se mide, y en equipos justos se baja la resolución.
+  const gl = renderer.getContext();
+  const pixel = new Uint8Array(4);
+  const ensayo = [0, 240, 385, 535, 650, 720];
+  const tiempos = [];
+  for (const f of ensayo) {
+    fotograma = f;
+    const inicio = performance.now();
+    colocar(inicio);
+    renderer.render(escena, camara);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    tiempos.push(performance.now() - inicio);
+    avisar("listo", 0.5 + (tiempos.length / ensayo.length) * 0.5);
+    await new Promise((listo) => { setTimeout(listo, 0); });
+  }
+  const tipico = tiempos.slice(2).sort((x, y) => x - y)[1];
+  if (tipico > 24) renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * Math.sqrt(24 / tipico)));
+  fotograma = 0;
   const observador = new ResizeObserver(medir);
   observador.observe(anfitrion);
-  await renderer.compileAsync(escena, camara);
   medir();
 
   return {

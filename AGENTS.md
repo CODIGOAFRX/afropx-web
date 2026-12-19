@@ -120,9 +120,10 @@ Cloudflare D1
 - `assets/images/`: imágenes originales y variantes optimizadas.
 - `assets/images/estudio/`: una imagen por capítulo del recorrido de `/mixing/` (apaisada y vertical `-m`), sacada del propio modelo 3D. Se ven mientras carga y si el navegador no puede con él. Si cambian la cámara o el modelo, hay que volver a sacarlas.
 - `assets/video/estudio-*`: vídeo real del estudio, ya etalonado. `/mixing/` usa `estudio-detalle` en «Trabajos». El grano fuerte no va dentro del archivo (9 s pesarían unos 50 MB): `studio.js` lo suma a cada fotograma en WebGL, con la intensidad medida en el fotograma aprobado (σ 22,6 en luminancia y 9,3 en color). Sin WebGL se muestra el vídeo tal cual.
-- `assets/3d/`: modelo del estudio para el visor. `estudio.bin` lleva la geometría y la luz de Cycles horneada en cada vértice (comprimido con gzip, sin esa extensión a propósito); `estudio.json` es su índice y sus materiales; `entorno.webp`, los reflejos. Se generan en la carpeta `AFROPX-3D/Web` y se traen con `node scripts/importar-estudio.mjs`. No los edites a mano.
+- `assets/3d/`: modelo del estudio. `estudio-g.bin` (ordenador) y `estudio-m.bin` (móvil, ahorro de datos y equipos justos) llevan dentro la geometría, la luz de Cycles horneada en cada vértice, las texturas y los reflejos, comprimidos con gzip (sin esa extensión a propósito). Se generan en `AFROPX-3D/Web` y se empaquetan con `node scripts/importar-estudio.mjs`; si cambian los reflejos, antes va `scripts/reflejos-estudio.mjs`. No los edites a mano.
+- Pantalla de carga de `/mixing/`: el primer `<script>` de la página elige versión y empieza a bajar el modelo; el logo se llena con el progreso real (`initCarga` en `studio.js`) y se abre cuando el 3D está montado y ensayado. A los 6 s ofrece «Entrar ya», a los 12 s entra solo y, si el modelo falla, quedan las imágenes fijas moviéndose con el scroll. Está pensada para el navegador interno de Instagram: pruébala con red lenta antes de tocarla.
 - `assets/js/pages/studio.js`: recorrido controlado por el scroll: un único reloj en fotogramas (0-720) mueve la cámara del modelo 3D; también lleva el panel del visor. Sin JavaScript o con `prefers-reduced-motion`, cada capítulo es una sección estática con su póster.
-- `assets/js/pages/studio-3d.js`: visor 3D con three.js. Se descarga después de la carga de la página y solo repinta cuando algo cambia; si el equipo no llega a 30 fps, baja la resolución. La trayectoria sale de Blender (`AFROPX-3D/Web/camara.py`) dentro de `estudio.json`. La vista `sala` de `VISTAS` debe coincidir con su último fotograma.
+- `assets/js/pages/studio-3d.js`: visor 3D con three.js. Usa un único programa de sombreado propio (three.js queda fijado a la 0.180 por su atlas de reflejos) y solo repinta cuando algo cambia; si el equipo no llega a 30 fps, baja la resolución. La trayectoria sale de Blender (`AFROPX-3D/Web/camara.py`) dentro de `estudio.json`. La vista `sala` de `VISTAS` debe coincidir con su último fotograma.
 - `assets/css/studio.css` y `assets/fonts/archivo.woff2`: estilos y tipografía (Archivo, licencia OFL) propios de `/mixing/`.
 - `config/site.js`: fuente central de contenido público y valores iniciales.
 - `config/promo-plan.js`: volcado del calendario `ALGBLPCM` con el plan diario de promoción del álbum.
@@ -172,6 +173,8 @@ No edites una migración que ya se haya aplicado en producción. Crea una migrac
 
 API pública:
 
+- `GET /api/playlist`: canciones de la lista de YouTube con sus visitas, leídas del canal público (Atom) y guardadas una hora; la copia de reserva está en `config/playlist.js`
+- `GET /api/playlist/miniatura/:id`: portada servida desde el propio dominio
 - `GET /api/booking/config`
 - `GET /api/booking/availability?month=YYYY-MM&service=ID`
 - `POST /api/booking`

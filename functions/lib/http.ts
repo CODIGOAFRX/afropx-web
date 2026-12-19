@@ -20,6 +20,11 @@ export class HttpError extends Error {
   }
 }
 
+/** Caché del centro de datos de Cloudflare (los tipos del DOM no la conocen). */
+export function edgeCache(): Cache {
+  return (caches as unknown as { default: Cache }).default;
+}
+
 export function json(
   payload: unknown,
   init: ResponseInit = {}

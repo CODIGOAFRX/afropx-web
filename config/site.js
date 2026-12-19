@@ -177,7 +177,7 @@ export const SITE_CONFIG = {
         id: "recording-mix-master-web",
         name: "Grabación + Mix + Master + Web de lanzamiento",
         shortName: "Rec + Mix + Master + Web",
-        priceCents: 20000,
+        priceCents: 22000,
         currency: "EUR",
         priceSuffix: "/ canción",
         bookable: true,
@@ -187,10 +187,10 @@ export const SITE_CONFIG = {
         includes: [
           "Sesión de grabación en el estudio",
           "Mezcla completa y master final",
-          "Página web de lanzamiento (+80 €)"
+          "Página web de lanzamiento (+100 €)"
         ],
         description:
-          "Servicio completo de grabación, mezcla y master más una página web de lanzamiento a medida para tu tema (120 € + 80 €)."
+          "Servicio completo de grabación, mezcla y master más una página web de lanzamiento a medida para tu tema (120 € + 100 €)."
       },
       {
         id: "remote-mix-master",
@@ -251,7 +251,7 @@ export const SITE_CONFIG = {
       },
       {
         id: "project-pack",
-        name: "Pack de más de 5 canciones",
+        name: "Pack de más de 3 canciones",
         shortName: "EP / Mixtape / Álbum",
         priceCents: null,
         currency: "EUR",
@@ -291,7 +291,7 @@ export const SITE_CONFIG = {
           "No. La solicitud queda pendiente hasta que Pedro revise el material y confirme la sesión por correo o teléfono."
       },
       {
-        question: "¿Cómo funcionan los proyectos de más de cinco temas?",
+        question: "¿Cómo funcionan los proyectos de más de tres temas?",
         answer:
           "Se prepara un pack a medida según el número de canciones, el material disponible y el calendario del proyecto."
       }

@@ -17,15 +17,35 @@
   <link rel="icon" href="/assets/icons/favicon-afrx-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/assets/icons/favicon-afrx.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon-afrx.png">
-  <link rel="preload" as="image" href="/assets/images/estudio/1-mesa.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
-  <link rel="preload" as="image" href="/assets/images/estudio/1-mesa-m.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+  <script>
+    // El modelo 3D empieza a bajar aquí, antes que nada, y la pantalla de carga espera por él.
+    // Versión ligera para móviles, ahorro de datos y equipos justos.
+    (function (d, w) {
+      var html = d.documentElement, pide = function (q) { return w.matchMedia(q).matches; }, n = navigator;
+      if (pide("(prefers-reduced-motion: reduce)") || !w.fetch || !w.IntersectionObserver) return;
+      html.classList.add("con-recorrido");
+      var ligero = pide("(max-width: 900px)") || pide("(hover: none) and (pointer: coarse)") || (n.connection && n.connection.saveData) || n.deviceMemory <= 4 || n.hardwareConcurrency <= 4;
+      var url = ligero ? "/assets/3d/estudio-m.bin?v=e6d00dc9df" : "/assets/3d/estudio-g.bin?v=89a26f82b9";
+      var primera = fetch(url);
+      primera.catch(function () {});
+      w.__estudio = { url: url, primera: primera };
+      // Quien llega directo a Tarifas o a Trabajos no tiene que esperar por el estudio.
+      if (/^#?(top|main|servicios|estudio)?$/.test(w.location.hash)) {
+        html.classList.add("cargando");
+        // Pase lo que pase, nadie se queda fuera.
+        setTimeout(function () { html.classList.remove("cargando"); }, 16000);
+      }
+    })(document, window);
+  </script>
+  <link rel="modulepreload" href="/assets/dist/studio-3d.js?v=2a205992bb">
+  <link rel="preload" as="image" href="/assets/images/brand/logotipo-carga.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/archivo.woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=9e4f5687e5">
   <link rel="stylesheet" href="/assets/css/advanced.css?v=27350f4c31">
-  <link rel="stylesheet" href="/assets/css/studio.css?v=6f0b79547c">
+  <link rel="stylesheet" href="/assets/css/studio.css?v=2c8df56c16">
   <script src="/script.js?v=68d8513367" defer></script>
-  <script type="module" src="/assets/dist/site.js?v=d62eb77a46"></script>
-  <script type="module" src="/assets/dist/studio.js?v=954e4f2185"></script>
+  <script type="module" src="/assets/dist/site.js?v=a2cb88fadf"></script>
+  <script type="module" src="/assets/dist/studio.js?v=9c3b07cdeb"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,7 +76,7 @@
           {
             "@type": "Offer",
             "name": "Grabación + Mix + Master + Página web de lanzamiento",
-            "price": "200",
+            "price": "220",
             "priceCurrency": "EUR",
             "unitText": "canción"
           },
@@ -97,6 +117,17 @@
 <body class="mixing-page studio-film-page">
   <a class="skip-link" href="#main">Saltar al contenido</a>
 
+  <div class="carga" data-carga>
+    <div class="carga-centro">
+      <div class="carga-logo" role="progressbar" aria-label="Cargando el estudio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-carga-barra>
+        <img class="carga-vacio" src="/assets/images/brand/logotipo-carga.webp" alt="" width="720" height="371">
+        <img class="carga-lleno" src="/assets/images/brand/logotipo-carga.webp" alt="" width="720" height="371">
+      </div>
+      <p class="carga-cifra" aria-hidden="true" data-carga-cifra>0 %</p>
+      <button class="carga-entrar" type="button" data-carga-entrar hidden>Entrar ya</button>
+    </div>
+  </div>
+
   <header class="site-header site-header-dark" data-header>
     <a class="brand studio-brand" href="/" aria-label="AFRX Studios · Volver a AfroPX">
       <img class="studio-brand-wordmark" src="/assets/images/brand/logotipo-claro.webp" alt="AFRX Studios" width="120" height="62">
@@ -126,32 +157,32 @@
       <div class="film-stage" aria-hidden="true">
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/1-mesa-m.webp">
-            <img src="/assets/images/estudio/1-mesa.webp" alt="" width="1920" height="1080" fetchpriority="high">
+            <source media="(max-aspect-ratio: 4/5)" data-srcset="/assets/images/estudio/1-mesa-m.webp">
+            <img data-src="/assets/images/estudio/1-mesa.webp" alt="" width="1920" height="1080">
           </picture>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/2-mezcla-m.webp">
-            <img src="/assets/images/estudio/2-mezcla.webp" alt="" width="1920" height="1080" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" data-srcset="/assets/images/estudio/2-mezcla-m.webp">
+            <img data-src="/assets/images/estudio/2-mezcla.webp" alt="" width="1920" height="1080">
           </picture>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/3-master-m.webp">
-            <img src="/assets/images/estudio/3-master.webp" alt="" width="1920" height="1080" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" data-srcset="/assets/images/estudio/3-master-m.webp">
+            <img data-src="/assets/images/estudio/3-master.webp" alt="" width="1920" height="1080">
           </picture>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/4-grabacion-m.webp">
-            <img src="/assets/images/estudio/4-grabacion.webp" alt="" width="1920" height="1080" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" data-srcset="/assets/images/estudio/4-grabacion-m.webp">
+            <img data-src="/assets/images/estudio/4-grabacion.webp" alt="" width="1920" height="1080">
           </picture>
         </div>
         <div class="film-layer" data-film-layer>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/estudio/5-sala-m.webp">
-            <img src="/assets/images/estudio/5-sala.webp" alt="" width="1920" height="1080" loading="lazy">
+            <source media="(max-aspect-ratio: 4/5)" data-srcset="/assets/images/estudio/5-sala-m.webp">
+            <img data-src="/assets/images/estudio/5-sala.webp" alt="" width="1920" height="1080">
           </picture>
         </div>
         <div class="film-shade"></div>
@@ -172,7 +203,7 @@
               </div>
             </div>
             <div class="film-copy film-copy-statement" data-film-copy=".44 .56 .84 .96">
-              <p>Aquí es donde<br>tu tema se termina.</p>
+              <p>Entra una maqueta.<br>Sale un disco.</p>
             </div>
           </div>
         </article>
@@ -191,6 +222,7 @@
           <div class="film-frame">
             <div class="film-copy film-copy-service" data-film-copy=".16 .28 .76 .88">
               <h2 id="ch-master">Master</h2>
+              <p class="film-dato"><strong>−7 a −8</strong> LUFS</p>
               <p>El último control antes de publicar: tono, dinámica, nivel e imagen estéreo. Competitivo en plataformas sin aplastar la emoción.</p>
               <ul><li>Master para streaming</li><li>Versión instrumental si se solicita</li><li>Entrega WAV + referencia</li></ul>
             </div>
@@ -201,14 +233,14 @@
           <div class="film-frame">
             <div class="film-copy film-copy-service" data-film-copy=".14 .26 .86 .96">
               <h2 id="ch-rec">Grabación</h2>
-              <p>Grabas las voces en el estudio y el tema sale mezclado y masterizado. Una sola dirección sonora de principio a fin.</p>
+              <p>Grabas las voces en el estudio y el tema sale mezclado y masterizado. Una sola dirección sonora de principio a fin, con la ayuda de un artista con experiencia: yo también hago música urbana desde 2018 y te guío con criterio en cada toma.</p>
               <ul><li>Sesión en el estudio</li><li>Mix y master coordinados</li><li>Listo para distribución</li></ul>
             </div>
           </div>
         </article>
 
         <article class="film-chapter film-chapter-sala" id="estudio" data-film-chapter="655 720" aria-labelledby="ch-sala" style="--poster: url('/assets/images/estudio/5-sala.webp'); --poster-m: url('/assets/images/estudio/5-sala-m.webp')">
-          <div class="estudio" data-estudio data-modulo="/assets/dist/studio-3d.js?v=f7896afc32" data-modelo="/assets/3d/estudio.json?v=3525d3e649">
+          <div class="estudio" data-estudio data-modelo="/assets/3d/estudio-m.bin?v=e6d00dc9df" data-modulo="/assets/dist/studio-3d.js?v=2a205992bb">
             <div class="estudio-vista" data-estudio-vista></div>
             <div class="estudio-puntos" data-estudio-puntos aria-hidden="true"></div>
             <div class="estudio-panel">
@@ -279,19 +311,19 @@
         </article>
         <article class="studio-price studio-price-pack reveal">
           <p class="studio-price-tag">EP / Mixtape / Álbum</p>
-          <h3>Más de 5 canciones</h3>
-          <p class="studio-price-amount"><strong>5+</strong><span>pack a medida</span></p>
+          <h3>Más de 3 canciones</h3>
+          <p class="studio-price-amount"><strong>+3</strong><span>pack a medida</span></p>
           <p>Un presupuesto adaptado al número de temas y al estado del proyecto.</p>
-          <a class="studio-link" href="/mixing/reservar/?service=project-pack">Consultar packs</a>
+          <a class="studio-link" href="/mixing/reservar/?service=project-pack">Reservar sesión</a>
         </article>
         <article class="studio-price studio-price-addon reveal">
           <div class="studio-price-addon-copy">
-            <p class="studio-price-tag">Extra opcional · +80 €</p>
+            <p class="studio-price-tag">Extra opcional · +100 €</p>
             <h3>Página web de lanzamiento</h3>
-            <p>Añade una web a medida para presentar tu tema con portada, información y enlaces a plataformas. Con Grabación + Mix + Master son 200 € en total.</p>
+            <p>Añade una web a medida para presentar tu tema con portada, información y enlaces a plataformas. Con Grabación + Mix + Master son 220 € en total.</p>
           </div>
           <div class="studio-price-addon-cta">
-            <p class="studio-price-amount"><strong>+80</strong><span>€ · 200 € en total</span></p>
+            <p class="studio-price-amount"><strong>+100</strong><span>€ · 220 € en total</span></p>
             <a class="button button-red" href="/mixing/reservar/?service=recording-mix-master-web">Reservar con web</a>
           </div>
         </article>
@@ -299,30 +331,36 @@
     </section>
 
     <section class="studio-works" id="portfolio" aria-labelledby="portfolio-title">
-      <video class="studio-works-video" muted playsinline loop preload="none" aria-hidden="true" poster="/assets/video/estudio-detalle.webp" data-ambient data-src="/assets/video/estudio-detalle.mp4" data-src-mobile="/assets/video/estudio-detalle-m.mp4"></video>
-      <div class="studio-works-layout">
-        <div class="studio-works-copy reveal">
-          <h2 id="portfolio-title">Escucha antes<br>de decidir.</h2>
-          <p>Mezclas, masters y proyectos en los que he trabajado. Reproduce la playlist aquí mismo sin salir de la web.</p>
-          <a class="studio-link" href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer">Abrir en YouTube</a>
+      <video class="studio-works-video" muted playsinline loop preload="none" aria-hidden="true" data-poster="/assets/video/estudio-detalle.webp" data-ambient data-src="/assets/video/estudio-detalle.mp4" data-src-mobile="/assets/video/estudio-detalle-m.mp4"></video>
+      <div class="studio-works-layout" data-trabajos>
+        <div class="studio-album reveal">
+          <div class="studio-works-player" data-trabajos-visor>
+            <button class="studio-player-trigger" type="button" data-trabajos-play aria-label="Reproducir el álbum A la gente buena le pasan cosas malas">
+              <img class="studio-player-poster" src="/assets/images/algblpcm-cover-final-800.webp" alt="" width="800" height="800" loading="lazy">
+              <span class="studio-player-scrim" aria-hidden="true"></span>
+              <span class="studio-player-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+              </span>
+            </button>
+          </div>
+          <div class="studio-album-copy">
+            <h2 id="portfolio-title">Escucha antes<br>de decidir.</h2>
+            <h3>A la gente buena le pasan cosas malas</h3>
+            <p>Mi último trabajo completo: el álbum que firmo como Afro Px, de principio a fin.</p>
+            <p class="studio-album-now" data-trabajos-ahora aria-live="polite" hidden></p>
+            <button class="studio-link" type="button" data-trabajos-album hidden>Volver al álbum</button>
+          </div>
         </div>
-        <div class="studio-works-player reveal" data-yt-player data-yt-list="PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP">
-          <button class="studio-player-trigger" type="button" data-yt-trigger aria-label="Reproducir la playlist de trabajos de AFRX Studios en YouTube">
-            <img class="studio-player-poster" src="/assets/video/estudio-detalle.webp" alt="" width="1920" height="1080" loading="lazy" aria-hidden="true">
-            <span class="studio-player-scrim" aria-hidden="true"></span>
-            <span class="studio-player-top" aria-hidden="true">
-              <img class="studio-player-badge" src="/assets/images/brand/avatar-azul.webp" alt="" width="24" height="24" loading="lazy">
-              <span class="studio-player-dot"></span>
-              <span>Playlist de YouTube · AFRX Studios</span>
-            </span>
-            <span class="studio-player-play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-            </span>
-            <span class="studio-player-meta">
-              <strong>Reproducir playlist aquí</strong>
-              <span>Se carga YouTube (youtube-nocookie.com) solo al pulsar</span>
-            </span>
-          </button>
+        <div class="studio-songs reveal">
+          <div class="studio-songs-head">
+            <h3>Canciones en las que he trabajado</h3>
+            <p class="studio-works-total"><strong data-trabajos-total></strong> visualizaciones en YouTube</p>
+          </div>
+          <ol class="studio-tracks" data-trabajos-lista></ol>
+          <div class="studio-tracks-more">
+            <button class="studio-link" type="button" data-trabajos-mas aria-expanded="false" hidden>Ver todas</button>
+            <a class="studio-link" href="https://www.youtube.com/playlist?list=PLzR8aKU-OlakUtH8rULCFA4Pr3e8dzuwP" target="_blank" rel="noreferrer">Abrir en YouTube</a>
+          </div>
         </div>
       </div>
     </section>
@@ -347,7 +385,7 @@
         <details class="reveal"><summary>¿Cuántas revisiones incluye?<span aria-hidden="true"></span></summary><p>Las revisiones se acuerdan antes de empezar según el estado y alcance del proyecto; no se aplica una cifra fija a todos los trabajos.</p></details>
         <details class="reveal"><summary>¿Puedo trabajar a distancia?<span aria-hidden="true"></span></summary><p>Sí. El servicio Mix + Master remoto está pensado para recibir las pistas y referencias mediante un enlace de descarga.</p></details>
         <details class="reveal"><summary>¿La solicitud queda confirmada al enviarla?<span aria-hidden="true"></span></summary><p>No. La solicitud queda pendiente hasta que Pedro revise el material y confirme la sesión por correo o teléfono.</p></details>
-        <details class="reveal"><summary>¿Cómo funcionan los proyectos de más de cinco temas?<span aria-hidden="true"></span></summary><p>Se prepara un pack a medida según el número de canciones, el material disponible y el calendario del proyecto.</p></details>
+        <details class="reveal"><summary>¿Cómo funcionan los proyectos de más de tres temas?<span aria-hidden="true"></span></summary><p>Se prepara un pack a medida según el número de canciones, el material disponible y el calendario del proyecto.</p></details>
       </div>
     </section>
 

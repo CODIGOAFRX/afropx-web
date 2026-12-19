@@ -30,7 +30,8 @@ const versionedAssets = [
   "assets/css/advanced.css",
   "assets/css/studio.css",
   "script.js",
-  "assets/3d/estudio.json",
+  "assets/3d/estudio-g.bin",
+  "assets/3d/estudio-m.bin",
   ...Object.keys(entryPoints).map((name) => `assets/dist/${name}.js`)
 ];
 
